@@ -11791,7 +11791,9 @@ body.v3c-m2ui .v3c-ex-grid p{margin:6px 0 0;font-size:11px;line-height:1.35;colo
 body.v3c-m2ui .v3c-ex-grid s{display:block;margin-top:2px;font-size:10px;color:#a6a6a6}
 body.v3c-m2ui .v3c-ex-grid strong{display:block;font-size:11px;font-weight:700;color:#191919}
 body.v3c-m2ui .v3c-ex-grid strong em{font-style:normal;color:#e65041;margin-right:3px}
-body.v3c-m2ui .v3c-m2add-layer button.cur b::after{content:' · 추가됨';color:#19234B;font-weight:400}
+body.v3c-m2ui .v3c-m2add-layer button b em{font-style:normal;font-weight:400;color:#19234B;margin-left:4px}
+/* (12-31) 카드 안 '+ 리스트 추가' · '+ 카탈로그 추가' 제거 — 추가는 [+] 레이어에서만(최대 M2MAX=5) */
+body.v3c-m2ui :is(#mc-media2,#mc-media3) .m2-add{display:none!important}
 body.v3c-m2ui #app .cvinner>:is(#mc-media2,#mc-media3).v3c-m2-hide{display:none!important}
 body.v3c-m2ui :is(#mc-media2,#mc-media3)>.mh>span,body.v3c-m2ui :is(#mc-media2,#mc-media3)>.mh>.sw{display:none!important}
 body.v3c-m2ui .v3c-m2add-layer button:disabled{cursor:default;opacity:.55;background:none}
@@ -11809,6 +11811,8 @@ body.v3c-m2ui .v3c-m2x:hover{background:rgba(0,0,0,.06);color:#191919}
  const PLUS='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
  const XI='<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
  let open=false;
+ const MAX=()=>typeof M2MAX!=='undefined'?M2MAX:5;
+ const cnt=k=>{try{const m=M();return k==='media2'?m2lOf(m).length:m2cOf(m).length/2}catch(_){return 0}};/* 리스트 = 행 수 · 타일 = 카탈로그 묶음(2개) 수 */
  const cardOf=k=>document.getElementById('mc-'+k);
  const isOnK=k=>{const c=cardOf(k);return !!c&&!c.classList.contains('off')};
  function deco(){
@@ -11819,10 +11823,10 @@ body.v3c-m2ui .v3c-m2x:hover{background:rgba(0,0,0,.06);color:#191919}
   if(!fx){fx=document.createElement('div');fx.className='v3c-m2add'}
   const first=[...ci.children].find(c=>c.classList.contains('mcard')&&c!==fx);
   if(fx.parentElement!==ci||fx.nextElementSibling!==first)ci.insertBefore(fx,first||null);
-  const st=TYPES.map(t=>({...t,has:!!cardOf(t.k),on:isOnK(t.k)})).filter(t=>t.has),all=st.every(t=>t.on);
-  const sig=st.map(t=>+t.on).join('')+'|'+open;
+  const st=TYPES.map(t=>{const o=isOnK(t.k),n=o?cnt(t.k):0;return {...t,has:!!cardOf(t.k),on:o,n,full:o&&n>=MAX()}}).filter(t=>t.has),all=st.every(t=>t.full);
+  const sig=st.map(t=>t.n).join(',')+'|'+open;
   if(fx.dataset.sig!==sig){fx.dataset.sig=sig;
-   fx.innerHTML=`<div class="v3c-m2add-h">소재 추가<span>(선택)</span><button type="button" class="v3c-m2add-plus" data-m2add="open" aria-haspopup="menu" aria-expanded="${open}" aria-label="소재 추가 — 리스트형·타일형 선택" ${all?'title="리스트형·타일형을 모두 추가했어요"':''}>${PLUS}</button></div>${open?`<div class="v3c-m2add-layer" role="menu" aria-label="추가할 소재 유형">${st.map(t=>`<button type="button" role="menuitem" data-m2add="${t.k}" class="${t.on?'cur':''}" ${t.on?'disabled aria-disabled="true"':''}><b>${t.l}</b><span>${t.d}</span>${EX[t.k]}</button>`).join('')}</div>`:''}`}
+   fx.innerHTML=`<div class="v3c-m2add-h">소재 추가<span>(선택)</span><button type="button" class="v3c-m2add-plus" data-m2add="open" aria-haspopup="menu" aria-expanded="${open}" aria-label="소재 추가 — 리스트형·타일형 선택" ${all?'title="리스트형·타일형을 모두 최대 개수까지 추가했어요"':''}>${PLUS}</button></div>${open?`<div class="v3c-m2add-layer" role="menu" aria-label="추가할 소재 유형">${st.map(t=>`<button type="button" role="menuitem" data-m2add="${t.k}" ${t.full?'disabled aria-disabled="true"':''}><b>${t.l}${t.on?`<em>${t.n}/${MAX()}</em>`:''}</b><span>${t.d}</span>${EX[t.k]}</button>`).join('')}</div>`:''}`}
   if(open)place(fx);
   TYPES.forEach(t=>{const c=cardOf(t.k);if(!c)return;const o=isOnK(t.k);c.classList.toggle('v3c-m2-hide',!o);const mh=c.querySelector(':scope>.mh');if(!mh||!o)return;
    const tt=`소재 추가 · ${t.l}`,tn=[...mh.childNodes].find(n=>n.nodeType===3);if(tn&&tn.textContent!==tt)tn.textContent=tt;
@@ -11833,7 +11837,7 @@ body.v3c-m2ui .v3c-m2x:hover{background:rgba(0,0,0,.06);color:#191919}
  addEventListener('scroll',()=>{if(!open)return;const fx=document.querySelector('.v3c-m2add');if(fx)place(fx)},true);addEventListener('resize',()=>{if(!open)return;const fx=document.querySelector('.v3c-m2add');if(fx)place(fx)});
  let q=0;new MutationObserver(()=>{if(!q){q=1;queueMicrotask(()=>{q=0;try{deco()}catch(e){console.error(e)}})}}).observe(document.body,{childList:true,subtree:true});
  const sw=k=>document.querySelector(`#mc-${k}>.mh>.sw`);
- function add(k){const m=M();open=false;if(isOnK(k)){deco();return}
+ function add(k){const m=M();open=false;if(isOnK(k)){/* 이미 있으면 그 카드에 1개 더(최대 5) */if(cnt(k)<MAX()){try{k==='media2'?ACT.m2add():ACT.m2cadd()}catch(e){console.error(e)}}else deco();return}
   if(k==='media2'){m.a6??={};const o=m.a6.img2={...(m.a6.img2||{}),vm:'리스트'};o.pos??='l'}
   const ci=document.querySelector('#app .cvinner'),keys=[...ci.querySelectorAll(':scope>[data-b2k]')].map(x=>x.dataset.b2k).filter(x=>x!==k);
   m.b2ord=[k,...keys];const s=sw(k);if(s)s.click();else{m.on[k]=true;try{render()}catch(e){console.error(e)}}}
