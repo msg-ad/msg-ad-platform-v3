@@ -3274,7 +3274,7 @@ function renderMessageBubble(m,on,{friend=false}={}){
  const title=on('title')?`<div class="${t==='video'?'bubble-heading':'bt'}">${previewText(v.title,'타이틀')}</div>`:'';
  const body=on('body')?`<div class="bd">${previewText(v.body,'홍보문구')}</div>`:'';
  const copy=t==='video'?`${title}${body?`<div class="bpad">${body}</div>`:''}`:`${title||body?`<div class="bpad">${title}${body}</div>`:''}`;
- const m2list=(m.a6?.img2?.vm||'리스트')==='리스트';const media2=t==='basic'&&on('media2')?(m2list?`<div class="wide-list-items a6-wl2">${m2lOf(m).map((it,i)=>`<div class="wide-list-row m2row">${previewMedia(m,`m2l.${i}.img`,it.img,49,49,{fixed:true})}<div>${previewText(it.t,'리스트 홍보문구')}</div></div>`).join('')}</div>`:`<div class="bmedia2 m2cat"><div class="catalog-preview-grid">${m2cOf(m).map(x=>m2cPv(x)).join('')}</div></div>`):'';/* (12-29) v2 소재 추가 — 홍보문구와 버튼 사이 */
+ const m2list=(m.a6?.img2?.vm||'리스트')==='리스트';const media2=(t==='basic'||t==='wide')&&on('media2')/* (12-31) C안 — 와이드 이미지에도 소재 추가(B안과 같음) */?(m2list?`<div class="wide-list-items a6-wl2">${m2lOf(m).map((it,i)=>`<div class="wide-list-row m2row">${previewMedia(m,`m2l.${i}.img`,it.img,49,49,{fixed:true})}<div>${previewText(it.t,'리스트 홍보문구')}</div></div>`).join('')}</div>`:`<div class="bmedia2 m2cat"><div class="catalog-preview-grid">${m2cOf(m).map(x=>m2cPv(x)).join('')}</div></div>`):'';/* (12-29) v2 소재 추가 — 홍보문구와 버튼 사이 */
  return `<div class="bwrap"><div class="bubble ${t}-bubble">${media}${media2+copy}${web?'':actions}</div></div>`;/* (12-29) 소재 추가 리스트 = 위 이미지 바로 아래 */
 }
 ACT.pvpage=el=>{M().previewPage=+el.dataset.i;rePv()};
@@ -4126,6 +4126,7 @@ return {ready,get db(){return db},get config(){return db.config},setAccount,stor
   if(document.body.dataset.uxi!=='asis'){const s=list.findIndex(d=>d.k==='share'),c=list.findIndex(d=>d.k==='coupon');if(s>=0&&c>=0&&s>c)list.splice(c,0,list.splice(s,1)[0])}
   if(m.type!=='wide')return list;
   list.splice(list.findIndex(d=>d.k==='media')+1,0,{k:'title',l:'타이틀',kind:'text',max:20,ph:'타이틀을 입력하세요.'});
+  if(document.body.dataset.uxi!=='asis'&&/uxi-c\.html/.test(location.pathname)&&!list.some(d=>d.k==='media2'))list.splice(list.findIndex(d=>d.k==='media')+1,0,{k:'media2',l:'소재 추가',kind:'media2'});/* (12-31) C안 — B안과 같은 소재 추가 카드(소재 바로 아래, 리모컨으로 자유 이동) */
   list.find(d=>d.k==='b1').l='버튼';
   const share=list.findIndex(d=>d.k==='share'),coupon=list.findIndex(d=>d.k==='coupon');
   if(share>=0&&coupon>=0&&share>coupon)list.splice(coupon,0,list.splice(share,1)[0]);
@@ -11366,7 +11367,16 @@ html.v3av-freeze body>:not(.v3av-wrap):not(.v3av-fz){opacity:0!important}html.v3
   {n:'타이머 맨 위 · 가운데',vm:'타일',tl:'카탈로그',al:'c',ord:[TI,'title','body','media',MO,BB,'b1',EX]},
   {n:'추가 탐색 버튼 위',vm:'기본',al:'l',ord:['media',MO,'title','body',BB,EX,TI,'b1']},
   {n:'버튼 · 이미지 · 문구',vm:'그리드',al:'c',ord:['b1','media','title','body',BB,TI,EX,MO]},
-  {n:'타일 2×2 · 텍스트 먼저',vm:'타일',tl:'2×2',al:'c',ord:['title','body',BB,'media',MO,'b1',TI,EX]}];/* (12-31) 모션텍스트 = 홍보문구와 버튼 사이 *//* (12-31) 버튼 최상단 · 이미지 최하단 배치 추가 */
+  {n:'타일 2×2 · 텍스트 먼저',vm:'타일',tl:'2×2',al:'c',ord:['title','body',BB,'media',MO,'b1',TI,EX]},
+  /* (12-31) C안 소재 추가(B안과 같은 옵션 — 리스트 1~5 · 카탈로그 2~10 · 리스트 좌우) 배치 8가지: C는 위치가 자유라 소재 추가도 맨 위 · 문구 사이 · 버튼 위/아래 등 어디든 (배치안은 목업 가정) */
+  {n:'리스트 · 소재 바로 아래',vm:'기본',al:'l',m2:'리스트',ord:[TI,'media',MO,'media2','title','body',BB,'b1',EX]},
+  {n:'카탈로그 맨 위',vm:'기본',al:'c',m2:'카탈로그',ord:['media2','title','body','media',MO,BB,'b1',TI,EX]},
+  {n:'리스트 · 타이틀과 홍보문구 사이',vm:'기본',al:'l',m2:'리스트',p2:'r',k2:3,ord:['title','media2','body','media',MO,BB,'b1',TI,EX]},
+  {n:'카탈로그 · 버튼 아래',vm:'그리드',al:'l',m2:'카탈로그',k2:4,ord:['media',MO,'title','body',BB,'b1','media2',TI,EX]},
+  {n:'리스트 · 버튼 바로 위',vm:'타일',tl:'모자이크',al:'c',m2:'리스트',p2:'r',k2:2,ord:[TI,'media',MO,'title','body',BB,'media2','b1',EX]},
+  {n:'카탈로그 · 문구와 이미지 사이',vm:'기본',al:'l',m2:'카탈로그',ord:[EX,'title','body','media2','media',MO,BB,'b1',TI]},
+  {n:'2:1 · 리스트 맨 위',vm:'기본',r:'2:1',al:'l',m2:'리스트',k2:4,ord:['media2','media',MO,'title','body',BB,'b1',TI,EX]},
+  {n:'카탈로그 맨 아래 · 타일 2×2',vm:'타일',tl:'2×2',al:'c',m2:'카탈로그',k2:6,ord:['title','body','media',MO,BB,'b1',TI,EX,'media2']}];/* (12-31) 모션텍스트 = 홍보문구와 버튼 사이 *//* (12-31) 버튼 최상단 · 이미지 최하단 배치 추가 */
  /* (12-31) B안 = 편집기 정책 그대로 — 소재 뷰 모드 × 소재 추가(없음 · 리스트 · 카탈로그) × 순서(소재 · 소재 추가 · 타이틀+홍보문구, 버튼은 늘 맨 아래). 배치안은 목업 가정 */
  const BP=()=>/uxi-b\.html/.test(location.pathname);
  const BLAYS=[
@@ -11440,8 +11450,8 @@ html.v3av-freeze body>:not(.v3av-wrap):not(.v3av-fz){opacity:0!important}html.v3
   m.a6.img={...(m.a6.img||{}),ratio:c.r||'1:1',vm:c.vm,_set:1};if(c.tl)m.a6.img.tl=c.tl;delete m.a6.title;delete m.a6.body;
   if(D0.pick){/* (12-31) A2 선택 모드 — 모션 텍스트 · 혜택 배지 · 타이머 · 추가 탐색 문구 = 아이템 기본(가이드) 문구, 형태 옵션만 조합대로 */if(ids.includes('motion'))st.o.motion={...(st.o.motion||{}),mode:fl?'흐름':'롤링'};if(ids.includes('freeShippingBadge'))st.o.freeShippingBadge={...(st.o.freeShippingBadge||{}),...bbOpt(i,ids.length)};if(ids.includes('calendar'))st.o.calendar={...(st.o.calendar||{}),style:exOpt(i)}}
   else{if(ids.includes('motion'))st.o.motion={...(st.o.motion||{}),...DUM.motion,mode:fl?'흐름':'롤링',...(fl?{line1:DUM.motion.line1+'ㆍ'+DUM.motion.line2}:{})};if(ids.includes('timer'))st.o.timer={...(st.o.timer||{}),...DUM.timer};if(ids.includes('freeShippingBadge')){const T=BBT[i%BBT.length];st.o.freeShippingBadge={...(st.o.freeShippingBadge||{}),...bbOpt(i,ids.length),items:[],customOn:true,custom:[...T,'','',''].slice(0,3)}}/* (12-31) 혜택 배지 문구 · 개수 = 젠틀몬스터 예시(1~3개, 5자 이내) */if(ids.includes('calendar'))st.o.calendar={...(st.o.calendar||{}),style:exOpt(i),labels:['전체','선글라스','안경','신제품','베스트']}}/* (12-31) 칩 이름 = 젠틀몬스터 예시 소재에 맞춤(탭 문구 순서와 같음) *//* (12-31) 추가 탐색 형태 = 칩형 · 원형 · 캘린더 돌아가며 */
-  if(c.ord&&CP()){m.b2ord=[...c.ord];window.__b2PvKeys=[...c.ord,'media2','b2','coupon','ux:multiCoupon']}/* C안: 미리보기 순서 = 배치안 순서(편집 카드는 그대로) */
-  if(BP()&&!D0.pick){/* (12-31) B안 — 순서 = m.b2ord(말풍선이 이 순서로 그림) · 소재 추가 = 리스트 2개 / 카탈로그 2개 더미 */m.b2ord=[...c.ord];m.on.media2=!!c.m2;
+  if(c.ord&&CP()){m.b2ord=[...c.ord];window.__b2PvKeys=[...c.ord,...['media2','b2','coupon','ux:multiCoupon'].filter(k=>!c.ord.includes(k))]}/* C안: 미리보기 순서 = 배치안 순서(편집 카드는 그대로) */
+  if((BP()||CP())&&!D0.pick){/* (12-31) B안 — 순서 = m.b2ord(말풍선이 이 순서로 그림) · 소재 추가 = 리스트 2개 / 카탈로그 2개 더미 · C안도 소재 추가 같은 방식(순서는 위에서) */if(BP())m.b2ord=[...c.ord];m.on.media2=!!c.m2;
    if(c.m2){m.a6.img2={...(m.a6.img2||{}),vm:c.m2,pos:c.p2||'l',_set:1};/* (12-31) 리스트 썸네일 좌우(p2: 'r' = 오른쪽) — 리스트 조합 6개 중 3개 오른쪽 */const P=k=>L.length?L[k%L.length]:'';
     const K=c.k2||2,PRC=[[389000,349000],[429000,399000],[259000,219000],[319000,279000],[199000,159000],[459000,409000]],GN=[0,6,1,7,3,8,2,4,5,1];/* (12-31) 개수 = 배치안 k2(없으면 2개) */
     if(c.m2==='리스트')m.m2l=Array.from({length:K},(_,j)=>({img:P(1+j),t:DUM.gs[(1+j)%DUM.gs.length]}));
@@ -11729,5 +11739,20 @@ window.__v3AllView={open,close,openPick:cb=>{if(W)return;PICK={cb};open()}};
 (()=>{const sync=el=>{const p=el?.dataset?.p;if(!p||!/\.p$/.test(p))return;const s=document.querySelector(`input[data-p="${CSS.escape(p.slice(0,-1)+'s')}"]`);if(!s||!/할인/.test(s.placeholder||''))return;const n=Number(String(el.value).replace(/[^0-9.]/g,''));const off=!(String(el.value).trim()&&n>0);if(s.disabled!==off){s.disabled=off;s.closest('.fld')?.classList.toggle('is-disabled',off)}};
  document.addEventListener('input',e=>sync(e.target));document.addEventListener('change',e=>sync(e.target))})();
 </script>
+<style id="v3c-m2-flat">
+/* (12-31) C안 소재 추가 리스트(B안과 같음) — 리스트별 카드(테두리·라운드·안쪽 여백) 해제, 리스트 사이 1px #EBEBEB 줄로 구분(목업 가정), 썸네일 96 · 입력칸 넓힘, 「+ 리스트 추가」 = 수신 화면 확인하기 버튼과 같은 모양 */
+#app #mc-media2 .m2-items{gap:0!important}
+#app #mc-media2 .m2-item{position:relative;border:0!important;border-radius:0!important;background:none!important;padding:16px 0!important;margin:0!important;border-bottom:1px solid #EBEBEB!important}
+#app #mc-media2 .m2-item:first-child{padding-top:10px!important}
+#app #mc-media2 .m2-item>.m2-rm{top:6px!important;right:-10px!important}
+#app #mc-media2 .m2-item:first-child>.m2-rm{top:0!important}
+#app #mc-media2 .m2-item .wide-list-fields>.drop{width:96px!important;height:96px!important;min-width:96px!important;flex:none!important}
+#app #mc-media2 .m2-item .wide-list-fields>.fld{flex:1!important;min-width:0!important}
+#app #mc-media2 .m2-item .wide-list-fields>.fld textarea{min-height:96px!important}
+#app #mc-media2 .m2-add{height:40px!important;margin-top:16px!important;padding:0 20px!important;border:1px solid rgba(0,0,0,.1)!important;border-radius:8px!important;background:rgba(0,0,0,.03)!important;color:#191919!important;font-size:14px!important;font-weight:400!important;width:100%!important;box-shadow:none!important}
+#app #mc-media2 .m2-add:hover:not(:disabled){background:rgba(0,0,0,.06)!important}
+/* (12-31) 이미지 바로 아래 소재 추가 리스트 여백 11px(B안과 같음) */
+.bubble>.bimg+.a6-wl2{padding-top:11px!important}
+</style>
 </body>
 </html>
