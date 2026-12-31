@@ -9554,7 +9554,7 @@ body[data-plan="B"] #ust .usp-op .ux-replay{margin-top:0;height:40px;border:1px 
 .a6-vm-tc.more b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:700}
 .a6-vmg-tr.t1{grid-template-columns:36px 1fr}
 /* (12-27) v2 그리드 편집 — 썸네일(등록: 이미지 + 검정 원형 X / 빈칸: 점선 +) + 공통 인풋 */
-#app #mc-media>.mb:has(>.a6-vmg.a6-g4)>:not(.a6-vmg){display:none!important}
+#app #mc-media>.mb:has(>.a6-vmg.a6-g4)>:not(.a6-vmg):not(.land):not(.errtxt){display:none!important}/* (12-31) 그리드·타일 다중 이미지 입력일 때도 소재 랜딩(와이드 필수)과 오류 문구는 보이게 — 숨겨진 랜딩 때문에 필수 오류가 나던 문제 */
 #app #mc-list1>.mb:has(>.a6-vmg.a6-g4)>.drop,#app #mc-list1>.mb:has(>.a6-vmg.a6-g4)>.material-upload{display:none!important}/* (12-30) v3 리스트1 그리드·타일 = 등록 칸만 이미지 줄로 */
 .a6-g4-ed{display:grid;gap:8px}
 .a6-g4-r{display:flex;align-items:center;gap:12px}
