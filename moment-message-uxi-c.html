@@ -11803,7 +11803,7 @@ body.v3c-m2ui .v3c-m2x:hover{background:rgba(0,0,0,.06);color:#191919}
 (function(){
  const on=()=>/uxi-c\.html/.test(location.pathname)&&document.body.dataset.uxi!=='asis'&&typeof S!=='undefined'&&S.page==='create'&&typeof D!=='undefined'&&!!D;
  const IM=i=>`url('v3-tpl-gm/gm-${i}.jpg')`;/* 예시 = 템플릿 조합 팝업과 같은 젠틀몬스터 소재·문구 */
- const EX={media2:`<div class="v3c-ex" aria-hidden="true">${[[2,'당신의 일상에 함께하는 Gemini, 궁금한 게 보이면 언제든 물어보세요'],[4,'실시간 통역부터 음악 감상까지 70개 이상의 언어로']].map(([i,t])=>`<div class="v3c-ex-row"><span class="v3c-ex-th" style="background-image:${IM(i)}"></span><p>${t}</p></div>`).join('')}</div>`,
+ const EX={media2:`<div class="v3c-ex" aria-hidden="true">${[[2,'당신의 일상에 함께하는 Gemini, 궁금한 게 보이면 언제든 물어보세요']]/* (12-31) 리스트 예시 = 1줄 */.map(([i,t])=>`<div class="v3c-ex-row"><span class="v3c-ex-th" style="background-image:${IM(i)}"></span><p>${t}</p></div>`).join('')}</div>`,
   media3:`<div class="v3c-ex" aria-hidden="true"><div class="v3c-ex-grid">${[[3,'인텔리전트 아이웨어',389000,349000],[5,'2026 컬렉션',429000,399000]].map(([i,n,p,s])=>`<div><i style="background-image:${IM(i)}"></i><p>${n}</p><s>${p.toLocaleString('ko-KR')}원</s><strong><em>${Math.floor((1-s/p)*100)}%</em>${s.toLocaleString('ko-KR')}원</strong></div>`).join('')}</div></div>`};
  const TYPES=[{k:'media2',l:'리스트형',d:'이미지와 문구를 한 줄씩 나열'},{k:'media3',l:'타일형',d:'이미지를 타일로 나란히 배치'}];
  const PLUS='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
