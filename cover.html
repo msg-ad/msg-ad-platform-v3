@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>채널 메시지 만들기 · 시안 정리_v3</title>
+<link rel="stylesheet" href="moment-fonts.css">
+<style>
+/* (12-21) 커버 — 1차 프로토타입 커버 스타일(큰 네이비 타이틀 · 굵게 강조한 리드 · 파란 알약 버튼 + 수치 · 흰 카드 'Key' 라벨) */
+:root{--navy:#1d3557;--blue:#2f7ff0;--ink:#1d3557;--sub:#5b6676;--muted:#8a94a3;--line:#e6eaf0;--bg:#f8fafc}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:var(--bg);color:var(--ink);font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+.wrap{max-width:1440px;margin:0 auto;padding:72px 64px 96px}
+.eyebrow{font-size:15px;font-weight:700;color:var(--blue);letter-spacing:-.01em}
+h1{margin-top:22px;font-size:58px;line-height:1.24;font-weight:800;letter-spacing:-.035em;color:var(--navy)}
+.lead{margin-top:36px;max-width:820px;font-size:17px;line-height:1.95;color:var(--sub);letter-spacing:-.01em}
+.lead b{font-weight:700;color:var(--navy)}
+.card .go{margin-top:auto}
+.lead a{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+.hero-act{display:flex;align-items:center;flex-wrap:wrap;gap:22px;margin-top:40px}
+.cta{display:inline-flex;align-items:center;gap:8px;height:54px;padding:0 26px;border-radius:999px;background:var(--blue);color:#fff;font-size:17px;font-weight:700;text-decoration:none;transition:background .15s,transform .15s}
+.cta:hover{background:#1f6be0;transform:translateY(-1px)}
+.cta:focus-visible{outline:3px solid #9cc2ff;outline-offset:3px}
+.stats{display:flex;align-items:center;font-size:15px;color:var(--muted)}
+.stats span{display:inline-flex;align-items:baseline;gap:8px;padding:0 16px}
+.stats span:first-child{padding-left:0}
+.stats span+span{border-left:1px solid #d5dbe3}
+.stats b{font-size:21px;font-weight:800;color:var(--navy)}
+.sec-h{margin-top:88px;font-size:24px;font-weight:800;letter-spacing:-.02em;color:#26303d}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:22px}
+.card{position:relative;display:flex;flex-direction:column;min-height:320px;padding:34px 30px 26px;border-radius:24px;background:#fff;box-shadow:0 1px 2px rgba(29,53,87,.04),0 8px 24px rgba(29,53,87,.05);color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(29,53,87,.05),0 16px 36px rgba(29,53,87,.10)}
+.card:has(.card-link:focus-visible){outline:3px solid var(--blue);outline-offset:3px}.go:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:4px}.card:has(.subs a:focus-visible){outline:0}
+.key{display:flex;flex-direction:column;gap:12px}
+.key b{font-size:14px;font-weight:700;color:var(--blue);letter-spacing:-.01em}
+.key span{font-size:22px;font-weight:800;line-height:1.35;letter-spacing:-.025em;color:#26303d}
+.card p{margin-top:14px;font-size:15px;line-height:1.75;color:#6b7380}
+.pc{margin-top:22px;display:grid;gap:14px}
+.pc dl{display:grid;grid-template-columns:1fr;gap:4px;margin:0}
+.pc dt{font-size:14px;font-weight:700;line-height:1.5;color:#191919}
+.pc dd{margin:0;font-size:14px;line-height:1.7;color:#6b7380}
+.pc dd ul{margin:0;padding-left:16px}
+.pc dd li+li{margin-top:2px}
+.subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:26px}
+.subs a{position:relative;z-index:1;text-decoration:none;transition:background .15s}
+.subs a:hover{background:#d6e6ff}
+.subs a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.subs :is(i,a){font-style:normal;height:28px;padding:0 12px;border-radius:14px;background:#edf4ff;color:var(--blue);font-size:12.5px;font-weight:700;line-height:28px}
+/* (12-22) A-1~A-5 모두 블루 칩 · 칩마다 해당 목업 링크 */
+.go{text-decoration:none;display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding-top:18px;border-top:1px solid var(--line);font-size:15px;font-weight:700;color:var(--blue)}
+/* (12-31) 카드 전체 = 목업(만들기) · 하단 링크 = 템플릿 조합 확인 팝업 */
+.card-link{position:absolute;inset:0;z-index:0;border-radius:24px}
+.card-link:focus-visible{outline:0}
+.go{position:relative;z-index:1}
+.go:hover{text-decoration:underline;text-underline-offset:3px}
+/* (12-31) 템플릿 조합 확인 — 오른쪽에 시안별 최대 조합 수 = 편집기 정책 기준 경우의 수(와이드 이미지 · 소재 뷰 모드/비율 · 타이틀 on/off·스타일 · 홍보문구 스타일 · 버튼/공유/쿠폰 on/off · 유료 아이템 사용 여부와 형태 옵션 · B 영역 순서(소재 추가 제외 = 소재 · 타이틀+홍보문구 2가지) · C 항목 순서). 문구·이미지·URL·날짜 같은 입력 값은 제외. 수신 화면 아이템(스포트라이트·전면형)은 말풍선 형태가 아니라 제외. 정확한 값은 마우스를 올리면 보임 */
+/* (12-31) 한 줄 = 템플릿 조합 확인 (Max n) + 오른쪽 화살표 — 카드 너비를 넓혀(본문 최대 1440) 줄바꿈 없이 */
+.go .gl{white-space:nowrap}
+.go{gap:12px}
+@media (max-width:1400px){.wrap{padding-left:40px;padding-right:40px}.card{padding-left:26px;padding-right:26px}}
+.go .gl em{font-style:normal;font-weight:700;color:var(--blue)}
+@media (max-width:960px){.grid{grid-template-columns:1fr}.wrap{padding:56px 24px 72px}h1{font-size:40px}.lead br{display:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <p class="eyebrow">카카오모먼트 · 채널 메시지 만들기</p>
+ <h1>채널 메시지 만들기<br>시안 정리_v3</h1>
+ <p class="lead"><a href="https://msg-ad.github.io/msg-ad-platform-v1/" target="_blank" rel="noopener"><b>v1</b></a>, <a href="https://msg-ad.github.io/msg-ad-platform-v2/" target="_blank" rel="noopener"><b>v2</b></a> 프로토타입을 기준으로 메시지 만들기 자유도의 범위를 테스트하였습니다.</p>
+ <h2 class="sec-h">시안 특징</h2>
+ <div class="grid">
+  <div class="card">
+   <div class="key"><b>A1안</b><span>현재 모먼트 구조 유지</span></div>
+   <p>익숙한 메시지 만들기 동선을 사용하면서 신규로 추가된 컴포넌트 옵션과 유료 아이템 옵션을 적용할 수 있는 형태입니다.</p>
+   <a class="card-link" href="moment-message-uxi-a.html?plan=A&sub=a-6#create" aria-label="A1안 목업 보기"></a>
+   <a class="go" href="moment-message-uxi-a.html?plan=A&sub=a-6&v3tpl=1#create"><span class="gl">템플릿 조합 확인 <em title="14,817,600가지">(Max 1,482만)</em></span><span aria-hidden="true">→</span></a>
+  </div>
+  <div class="card">
+   <div class="key"><b>A2안</b><span>현재 모먼트 구조 유지<br>+ AI 템플릿 생성</span></div>
+   <p>기존에 메시지를 만들던 방식대로 메시지를 작성하고, AI가 조합해 주는 다양한 템플릿을 선택할 수 있는 구조입니다.</p>
+   <a class="card-link" href="moment-message-uxi-a2.html?plan=A&sub=a-6#create" aria-label="A2안 목업 보기"></a>
+   <a class="go" href="moment-message-uxi-a2.html?plan=A&sub=a-6&v3tpl=1#create"><span class="gl">템플릿 조합 확인 <em title="14,817,600가지">(Max 1,482만)</em></span><span aria-hidden="true">→</span></a>
+  </div>
+  <div class="card">
+   <div class="key"><b>B안</b><span>소재별 적용 가능한 옵션 그룹핑<br>+ 위치 이동</span></div>
+   <p>소재마다 쓸 수 있는 옵션과 유료 아이템을 해당 카드 안에 모아 두어, 무엇을 설정할 수 있는지 한눈에 보입니다. 소재 · 소재 추가 · 타이틀+홍보문구 세 영역만 순서를 바꿀 수 있고 버튼은 늘 맨 아래에 고정되어, 표현의 폭을 넓히면서도 말풍선 구조가 무너지지 않습니다.</p>
+   <a class="card-link" href="moment-message-uxi-b.html?plan=A&sub=a-6#create" aria-label="B안 목업 보기"></a>
+   <a class="go" href="moment-message-uxi-b.html?plan=A&sub=a-6&v3tpl=1#create"><span class="gl">템플릿 조합 확인 <em title="29,635,200가지">(Max 2,964만)</em></span><span aria-hidden="true">→</span></a>
+  </div>
+  <div class="card">
+   <div class="key"><b>C안</b><span>소재, 아이템별 위치 자유<br>광고주가 정하는 말풍선</span></div>
+   <p>아이템마다 따로 켜고 끌 수 있고, 위치도 자유롭게 옮길 수 있습니다. B안보다 훨씬 다양한 조합을 만들 수 있습니다. 말풍선의 형태는 광고주가 결정합니다.</p>
+   <a class="card-link" href="moment-message-uxi-c.html?plan=B&sub=a-2#create" aria-label="C안 목업 보기"></a>
+   <a class="go" href="moment-message-uxi-c.html?plan=B&sub=a-2&v3tpl=1#create"><span class="gl">템플릿 조합 확인 <em title="88,223,922,400가지">(Max 882억)</em></span><span aria-hidden="true">→</span></a>
+  </div>
+ </div>
+</main>
+</body>
+</html>
