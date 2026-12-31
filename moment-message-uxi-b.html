@@ -11381,17 +11381,17 @@ html.v3av-freeze body>:not(.v3av-wrap):not(.v3av-fz){opacity:0!important}html.v3
   {n:'소재 추가 리스트',vm:'기본',m2:'리스트',ord:['media','media2','tb']},
   {n:'소재 추가 카탈로그',vm:'기본',m2:'카탈로그',ord:['media','media2','tb']},
   {n:'타이틀 먼저',vm:'기본',ord:['tb','media']},
-  {n:'타이틀 먼저 · 리스트',vm:'기본',m2:'리스트',ord:['tb','media','media2']},
+  {n:'타이틀 먼저 · 리스트',vm:'기본',m2:'리스트',p2:'r',ord:['tb','media','media2']},
   {n:'카탈로그 먼저',vm:'기본',m2:'카탈로그',ord:['media2','tb','media']},
   {n:'그리드 · 리스트',vm:'그리드',m2:'리스트',ord:['media','media2','tb']},
   {n:'그리드 · 텍스트 사이',vm:'그리드',m2:'카탈로그',ord:['media','tb','media2']},
   {n:'타일 모자이크',vm:'타일',tl:'모자이크',ord:['media','tb']},
-  {n:'타일 2×2 · 리스트 먼저',vm:'타일',tl:'2×2',m2:'리스트',ord:['media2','media','tb']},
+  {n:'타일 2×2 · 리스트 먼저',vm:'타일',tl:'2×2',m2:'리스트',p2:'r',ord:['media2','media','tb']},
   {n:'타일 3×3 · 타이틀 먼저',vm:'타일',tl:'3×3',m2:'카탈로그',ord:['tb','media','media2']},
   {n:'타일 카탈로그',vm:'타일',tl:'카탈로그',ord:['tb','media']},
   /* (12-31) B안 조합 추가 4가지 — 소재 비율 2:1 × 소재 추가 개수(k2: 리스트 1~5개 · 카탈로그 2개 묶음 2~10개, B 편집기 M2MAX 안에서). 배치안은 목업 가정 */
   {n:'2:1 · 리스트 1개',vm:'기본',r:'2:1',m2:'리스트',k2:1,ord:['media','media2','tb']},
-  {n:'2:1 · 리스트 4개',vm:'기본',r:'2:1',m2:'리스트',k2:4,ord:['media','media2','tb']},
+  {n:'2:1 · 리스트 4개',vm:'기본',r:'2:1',m2:'리스트',p2:'r',k2:4,ord:['media','media2','tb']},
   {n:'2:1 · 카탈로그 4개',vm:'기본',r:'2:1',m2:'카탈로그',k2:4,ord:['media','tb','media2']},
   {n:'2:1 · 카탈로그 8개',vm:'기본',r:'2:1',m2:'카탈로그',k2:8,ord:['media','media2','tb']}];
  const LY=()=>CP()?LAYS:BP()?BLAYS:null;
@@ -11449,7 +11449,7 @@ html.v3av-freeze body>:not(.v3av-wrap):not(.v3av-fz){opacity:0!important}html.v3
   else{if(ids.includes('motion'))st.o.motion={...(st.o.motion||{}),...DUM.motion,mode:fl?'흐름':'롤링',...(fl?{line1:DUM.motion.line1+'ㆍ'+DUM.motion.line2}:{})};if(ids.includes('timer'))st.o.timer={...(st.o.timer||{}),...DUM.timer};if(ids.includes('freeShippingBadge')){const T=BBT[i%BBT.length];st.o.freeShippingBadge={...(st.o.freeShippingBadge||{}),...bbOpt(i,ids.length),items:[],customOn:true,custom:[...T,'','',''].slice(0,3)}}/* (12-31) 혜택 배지 문구 · 개수 = 젠틀몬스터 예시(1~3개, 5자 이내) */if(ids.includes('calendar'))st.o.calendar={...(st.o.calendar||{}),style:exOpt(i),labels:['전체','선글라스','안경','신제품','베스트']}}/* (12-31) 칩 이름 = 젠틀몬스터 예시 소재에 맞춤(탭 문구 순서와 같음) *//* (12-31) 추가 탐색 형태 = 칩형 · 원형 · 캘린더 돌아가며 */
   if(c.ord&&CP()){m.b2ord=[...c.ord];window.__b2PvKeys=[...c.ord,'media2','b2','coupon','ux:multiCoupon']}/* C안: 미리보기 순서 = 배치안 순서(편집 카드는 그대로) */
   if(BP()&&!D0.pick){/* (12-31) B안 — 순서 = m.b2ord(말풍선이 이 순서로 그림) · 소재 추가 = 리스트 2개 / 카탈로그 2개 더미 */m.b2ord=[...c.ord];m.on.media2=!!c.m2;
-   if(c.m2){m.a6.img2={...(m.a6.img2||{}),vm:c.m2,_set:1};const P=k=>L.length?L[k%L.length]:'';
+   if(c.m2){m.a6.img2={...(m.a6.img2||{}),vm:c.m2,pos:c.p2||'l',_set:1};/* (12-31) 리스트 썸네일 좌우(p2: 'r' = 오른쪽) — 리스트 조합 6개 중 3개 오른쪽 */const P=k=>L.length?L[k%L.length]:'';
     const K=c.k2||2,PRC=[[389000,349000],[429000,399000],[259000,219000],[319000,279000],[199000,159000],[459000,409000]],GN=[0,6,1,7,3,8,2,4,5,1];/* (12-31) 개수 = 배치안 k2(없으면 2개) */
     if(c.m2==='리스트')m.m2l=Array.from({length:K},(_,j)=>({img:P(1+j),t:DUM.gs[(1+j)%DUM.gs.length]}));
     else m.m2c=Array.from({length:K},(_,j)=>({mode:'discount',img:P(3+j),n:DUM.gt[GN[j%GN.length]],p:String(PRC[j%6][0]),s:String(PRC[j%6][1])}))}}}
