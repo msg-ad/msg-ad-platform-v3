@@ -3010,7 +3010,7 @@ const ACT={
  loadpick:(el,k,i)=>{const p=PAST[i];const nm=blankMsg(p.t);nm.v.title=p.n;nm.v.body=p.n+' 안내드립니다.\n지금 바로 확인해 보세요!';nm.v.media=IMGS[i%7];nm.v.b1l='자세히 보기';nm.v.header=p.n;nm.cards.forEach((c,j)=>{c.img=IMGS[(i+j)%7];c.t=p.n+' '+(j+1);c.d='카드 설명';c.p='39000';c.b1l='구매하기'});nm.list.forEach((x,j)=>{x.img=IMGS[(i+j+2)%7];x.t='리스트 '+(j+1)});D.msgs[D.cur]=nm;modal(null);render();toast('메시지를 불러왔어요. 랜딩 정보를 확인하세요')},
  cancel:()=>confirmBox('작성을 취소하면 입력한 정보가 저장되지 않아요.<br>대시보드로 이동할까요?',()=>{S.page='dash';S.L.sel='dash';D=null;render()},'이동'),
  save:()=>{if(!validate({draft:true}))return;if(!D.ch){toast('발송 채널을 선택하세요');return}ensureName();S.list.unshift({name:D.name,prod:D.prod,ch:D.ch,type:typeLabel(),opt:D.opt,st:'임시저장',stc:'dr',at:'-',cost:'-',draft:structuredClone(D)});toast('임시저장했어요. 대시보드의 전체 메시지에서 확인할 수 있어요')},
- next:()=>{if(!validate())return;ensureName();if(!D.send)initSend();S.page='send';window.scrollTo(0,0);render()},
+ next:()=>{/* (12-31) 목업 — 필수값 체크 없이 */D.errors={};ensureName();if(!D.send)initSend();S.page='send';window.scrollTo(0,0);render()},
  prev:()=>{S.page='create';render()},
  nameedit:()=>{S.editName=true;render()},
  namedone:()=>{if(!D.name.trim()){toast('메시지 이름을 정확하게 입력해 주세요.');return}S.editName=false;render()},
@@ -3918,7 +3918,7 @@ return {ready,get db(){return db},get config(){return db.config},setAccount,stor
  renderMod=function(d){let html=original.renderMod(d);if(d.kind==='memo'){const files=D.evidence||[];html=html.replace('<button class="btn sm" style="margin-top:8px">증빙 파일 첨부</button>',`<button class="btn sm" style="margin-top:8px" data-act="evidence">증빙 파일 첨부</button><div class="integration-evidence">${files.map((f,i)=>`<div class="integration-evidence-row"><span>${esc(f.name)} · ${Math.ceil(f.size/1024)}KB</span><button data-act="evidenceremove" data-i="${i}" aria-label="${esc(f.name)} 삭제">×</button></div>`).join('')}</div>`)}return html};
  async function save(mode='draft'){
   if(busy)return;if(!D?.ch)return toast('발송 채널을 선택하세요.');
-  if(mode==='next'&&!validate())return;if(mode==='draft'&&!validate({draft:true}))return;
+  /* (12-31) 목업 — '다음'은 필수값 체크 없이 넘어감 */if(mode==='next')D.errors={};if(mode==='draft'&&!validate({draft:true}))return;
   if(mode==='settings'){const err=settingsError();if(err)return toast(err)}
   ensureName();
   const commit=async(name)=>{if(busy)return;busy=true;try{D.name=name.trim();if(mode==='next'&&!D.send)initSend();const r=toRecord();if(mode==='settings'&&record(idOf(D))?.status!=='임시저장')r.startAt=startTime();const saved=await C.upsert(r);D.recordId=saved.id;D.id=String(saved.id);modal(null);if(mode==='next')S.page='send';render();toast(mode==='settings'?'발송 설정을 저장했어요.':'메시지를 저장했어요. 새로고침 후에도 이어서 작성할 수 있어요.','ok');if(mode==='next')window.scrollTo(0,0)}catch(e){toast(esc(e.message),'err')}finally{busy=false}};
@@ -11772,14 +11772,25 @@ body.v3c-m2ui .v3c-m2add-h{display:flex;align-items:center;min-height:16px;font-
 body.v3c-m2ui .v3c-m2add-h span{color:rgba(255,255,255,.6);font-weight:400;margin-left:3px}
 body.v3c-m2ui .v3c-m2add-plus{margin-left:auto;width:22px;height:22px;border:0;border-radius:6px;background:#fff;color:#19234B;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 body.v3c-m2ui .v3c-m2add-plus:hover{background:#eef0f6}
-body.v3c-m2ui .v3c-m2add-plus[aria-expanded="true"] svg{transform:rotate(45deg)}
-body.v3c-m2ui .v3c-m2add-plus svg{transition:transform .15s}
+body.v3c-m2ui .v3c-m2add-plus[aria-expanded="true"]{background:#dfe3ee}
 body.v3c-m2ui .v3c-m2add-plus:focus-visible{outline:2px solid #fff;outline-offset:2px}
-body.v3c-m2ui .v3c-m2add-layer{position:absolute;z-index:30;top:calc(100% - 6px);right:12px;width:200px;background:#fff;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:2px}
+/* (12-31) 레이어 = [+] 버튼 왼쪽 끝 기준, 왼쪽→오른쪽으로 펼침(left = 버튼 왼쪽, JS가 --v3c-pl 로 지정) · 유형마다 예시 미리보기 */
+body.v3c-m2ui .v3c-m2add-layer{position:fixed;z-index:60;top:var(--v3c-pt,0);left:var(--v3c-pl,auto);width:272px;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:6px;display:flex;flex-direction:column;gap:2px}
 body.v3c-m2ui .v3c-m2add-layer button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;border:0;background:none;border-radius:6px;padding:8px 10px;text-align:left;cursor:pointer;color:#191919}
 body.v3c-m2ui .v3c-m2add-layer button:hover,body.v3c-m2ui .v3c-m2add-layer button:focus-visible{background:#f2f3f7;outline:none}
 body.v3c-m2ui .v3c-m2add-layer button b{font-size:12px;font-weight:700}
-body.v3c-m2ui .v3c-m2add-layer button span{font-size:11px;color:#8a8a8a}
+body.v3c-m2ui .v3c-m2add-layer button>span{font-size:11px;color:#8a8a8a}
+body.v3c-m2ui .v3c-ex{align-self:stretch;margin-top:8px;background:#fff;border:1px solid #ececec;border-radius:8px;padding:10px;pointer-events:none}
+body.v3c-m2ui .v3c-ex-row{display:flex;align-items:center;gap:10px}
+body.v3c-m2ui .v3c-ex-row+.v3c-ex-row{margin-top:8px}
+body.v3c-m2ui .v3c-ex-th{flex:none;width:40px;height:40px;border-radius:4px;background:#eee center 18%/cover no-repeat}
+body.v3c-m2ui .v3c-ex-row p{margin:0;font-size:11px;line-height:1.45;color:#191919;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.v3c-m2ui .v3c-ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.v3c-m2ui .v3c-ex-grid i{display:block;aspect-ratio:1;border-radius:4px;background:#eee center 18%/cover no-repeat}
+body.v3c-m2ui .v3c-ex-grid p{margin:6px 0 0;font-size:11px;line-height:1.35;color:#191919;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.v3c-m2ui .v3c-ex-grid s{display:block;margin-top:2px;font-size:10px;color:#a6a6a6}
+body.v3c-m2ui .v3c-ex-grid strong{display:block;font-size:11px;font-weight:700;color:#191919}
+body.v3c-m2ui .v3c-ex-grid strong em{font-style:normal;color:#e65041;margin-right:3px}
 body.v3c-m2ui .v3c-m2add-layer button.cur b::after{content:' · 추가됨';color:#19234B;font-weight:400}
 body.v3c-m2ui #app .cvinner>:is(#mc-media2,#mc-media3).v3c-m2-hide{display:none!important}
 body.v3c-m2ui :is(#mc-media2,#mc-media3)>.mh>span,body.v3c-m2ui :is(#mc-media2,#mc-media3)>.mh>.sw{display:none!important}
@@ -11791,6 +11802,9 @@ body.v3c-m2ui .v3c-m2x:hover{background:rgba(0,0,0,.06);color:#191919}
 /* (12-31) C안 — 리스트형(#mc-media2) · 타일형(#mc-media3) 각각 추가 · 동시에 둘 다 가능. 새로 추가한 카드는 고정 카드 바로 아래(카드 순서 맨 앞) */
 (function(){
  const on=()=>/uxi-c\.html/.test(location.pathname)&&document.body.dataset.uxi!=='asis'&&typeof S!=='undefined'&&S.page==='create'&&typeof D!=='undefined'&&!!D;
+ const IM=i=>`url('v3-tpl-gm/gm-${i}.jpg')`;/* 예시 = 템플릿 조합 팝업과 같은 젠틀몬스터 소재·문구 */
+ const EX={media2:`<div class="v3c-ex" aria-hidden="true">${[[2,'당신의 일상에 함께하는 Gemini, 궁금한 게 보이면 언제든 물어보세요'],[4,'실시간 통역부터 음악 감상까지 70개 이상의 언어로']].map(([i,t])=>`<div class="v3c-ex-row"><span class="v3c-ex-th" style="background-image:${IM(i)}"></span><p>${t}</p></div>`).join('')}</div>`,
+  media3:`<div class="v3c-ex" aria-hidden="true"><div class="v3c-ex-grid">${[[3,'인텔리전트 아이웨어',389000,349000],[5,'2026 컬렉션',429000,399000]].map(([i,n,p,s])=>`<div><i style="background-image:${IM(i)}"></i><p>${n}</p><s>${p.toLocaleString('ko-KR')}원</s><strong><em>${Math.floor((1-s/p)*100)}%</em>${s.toLocaleString('ko-KR')}원</strong></div>`).join('')}</div></div>`};
  const TYPES=[{k:'media2',l:'리스트형',d:'이미지와 문구를 한 줄씩 나열'},{k:'media3',l:'타일형',d:'이미지를 타일로 나란히 배치'}];
  const PLUS='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
  const XI='<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
@@ -11808,10 +11822,15 @@ body.v3c-m2ui .v3c-m2x:hover{background:rgba(0,0,0,.06);color:#191919}
   const st=TYPES.map(t=>({...t,has:!!cardOf(t.k),on:isOnK(t.k)})).filter(t=>t.has),all=st.every(t=>t.on);
   const sig=st.map(t=>+t.on).join('')+'|'+open;
   if(fx.dataset.sig!==sig){fx.dataset.sig=sig;
-   fx.innerHTML=`<div class="v3c-m2add-h">소재 추가<span>(선택)</span><button type="button" class="v3c-m2add-plus" data-m2add="open" aria-haspopup="menu" aria-expanded="${open}" aria-label="소재 추가 — 리스트형·타일형 선택" ${all?'title="리스트형·타일형을 모두 추가했어요"':''}>${PLUS}</button></div>${open?`<div class="v3c-m2add-layer" role="menu" aria-label="추가할 소재 유형">${st.map(t=>`<button type="button" role="menuitem" data-m2add="${t.k}" class="${t.on?'cur':''}" ${t.on?'disabled aria-disabled="true"':''}><b>${t.l}</b><span>${t.d}</span></button>`).join('')}</div>`:''}`}
+   fx.innerHTML=`<div class="v3c-m2add-h">소재 추가<span>(선택)</span><button type="button" class="v3c-m2add-plus" data-m2add="open" aria-haspopup="menu" aria-expanded="${open}" aria-label="소재 추가 — 리스트형·타일형 선택" ${all?'title="리스트형·타일형을 모두 추가했어요"':''}>${PLUS}</button></div>${open?`<div class="v3c-m2add-layer" role="menu" aria-label="추가할 소재 유형">${st.map(t=>`<button type="button" role="menuitem" data-m2add="${t.k}" class="${t.on?'cur':''}" ${t.on?'disabled aria-disabled="true"':''}><b>${t.l}</b><span>${t.d}</span>${EX[t.k]}</button>`).join('')}</div>`:''}`}
+  if(open)place(fx);
   TYPES.forEach(t=>{const c=cardOf(t.k);if(!c)return;const o=isOnK(t.k);c.classList.toggle('v3c-m2-hide',!o);const mh=c.querySelector(':scope>.mh');if(!mh||!o)return;
    const tt=`소재 추가 · ${t.l}`,tn=[...mh.childNodes].find(n=>n.nodeType===3);if(tn&&tn.textContent!==tt)tn.textContent=tt;
    if(!mh.querySelector(':scope>.v3c-m2x'))mh.insertAdjacentHTML('beforeend',`<button type="button" class="v3c-m2x" data-m2add="x" data-k="${t.k}" aria-label="소재 추가(${t.l}) 삭제">${XI}</button>`)})}
+ /* 편집 패널이 overflow:hidden 이라 레이어는 화면 기준(fixed)으로 — [+] 왼쪽 끝에서 오른쪽으로, 화면 오른쪽을 넘으면 그만큼만 당김 */
+ function place(fx){const pl=fx.querySelector('.v3c-m2add-plus'),ly=fx.querySelector('.v3c-m2add-layer');if(!pl||!ly)return;const r=pl.getBoundingClientRect(),w=ly.offsetWidth||272;
+  const x=Math.round(Math.max(8,Math.min(r.left,innerWidth-w-8)))+'px',y=Math.round(r.bottom+8)+'px';if(fx.style.getPropertyValue('--v3c-pl')!==x)fx.style.setProperty('--v3c-pl',x);if(fx.style.getPropertyValue('--v3c-pt')!==y)fx.style.setProperty('--v3c-pt',y)}
+ addEventListener('scroll',()=>{if(!open)return;const fx=document.querySelector('.v3c-m2add');if(fx)place(fx)},true);addEventListener('resize',()=>{if(!open)return;const fx=document.querySelector('.v3c-m2add');if(fx)place(fx)});
  let q=0;new MutationObserver(()=>{if(!q){q=1;queueMicrotask(()=>{q=0;try{deco()}catch(e){console.error(e)}})}}).observe(document.body,{childList:true,subtree:true});
  const sw=k=>document.querySelector(`#mc-${k}>.mh>.sw`);
  function add(k){const m=M();open=false;if(isOnK(k)){deco();return}
