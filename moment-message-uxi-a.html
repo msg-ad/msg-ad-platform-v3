@@ -11619,5 +11619,12 @@ window.__v3AllView={open,close,openPick:cb=>{if(W)return;PICK={cb};open()}};
 (()=>{const sync=el=>{const p=el?.dataset?.p;if(!p||!/\.p$/.test(p))return;const s=document.querySelector(`input[data-p="${CSS.escape(p.slice(0,-1)+'s')}"]`);if(!s||!/할인/.test(s.placeholder||''))return;const n=Number(String(el.value).replace(/[^0-9.]/g,''));const off=!(String(el.value).trim()&&n>0);if(s.disabled!==off){s.disabled=off;s.closest('.fld')?.classList.toggle('is-disabled',off)}};
  document.addEventListener('input',e=>sync(e.target));document.addEventListener('change',e=>sync(e.target))})();
 </script>
+<style id="v3-t2-text-1231">
+/* (12-31) 타이머 텍스트형 = 아이템 목업(유료모듈 테스트_v2 · timer2) 최신 규칙 — 모든 시안 · 템플릿 조합 팝업 공통
+   상하 여백 8 / 9 : 말풍선 위 → 글자 줄 10(줄높이 여유 2 + 8, 배너형과 같은 상단) · 글자 줄 아래 → 다음 컴포넌트 11(2 + 9). 전에는 배너형과 같은 14 / 12
+   타이틀 없음도 타이머 15 · 줄높이 100%(타이틀 있을 때와 같음). 전에는 19 */
+.t2[data-sty=text]{padding-top:8px;padding-bottom:9px}
+.t2[data-sty=text] .t2-text{font-size:15px;line-height:1}
+</style>
 </body>
 </html>
