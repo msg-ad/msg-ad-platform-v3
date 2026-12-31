@@ -11763,5 +11763,70 @@ window.__v3AllView={open,close,openPick:cb=>{if(W)return;PICK={cb};open()}};
 /* (12-31) 소재 추가(카탈로그 · 리스트)가 말풍선 맨 아래면 하단 여백 11px(버튼 묶음 하단과 같음) */
 .bubble>.bmedia2:last-child,.bubble>.a6-wl2:last-child{padding-bottom:11px!important}
 </style>
+<style id="v3c-m2add-css">
+/* (12-31) C안 — 소재 추가: 편집기 맨 첫 카드로 고정(이동 불가) · GNB 배경색 + 흰 글씨 · 스위치 대신 [+] 버튼 → 리스트형 / 타일형 선택 레이어. 추가된 카드는 고정 카드 바로 아래에 생기고 이동 가능 · 스위치 대신 X */
+body.v3c-m2ui #app .cvinner>.v3c-m2add{position:relative;background:#19234B;color:#fff;border-radius:12px;padding:15px;margin:0 0 12px}
+body.v3c-m2ui .v3c-m2add-h{display:flex;align-items:center;min-height:16px;font-size:12px;font-weight:700;color:#fff}
+body.v3c-m2ui .v3c-m2add-h span{color:rgba(255,255,255,.6);font-weight:400;margin-left:3px}
+body.v3c-m2ui .v3c-m2add-plus{margin-left:auto;width:22px;height:22px;border:0;border-radius:6px;background:#fff;color:#19234B;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+body.v3c-m2ui .v3c-m2add-plus:hover{background:#eef0f6}
+body.v3c-m2ui .v3c-m2add-plus[aria-expanded="true"]{background:#dfe3ee}
+body.v3c-m2ui .v3c-m2add-plus:focus-visible{outline:2px solid #fff;outline-offset:2px}
+body.v3c-m2ui .v3c-m2add-layer{position:absolute;z-index:30;top:calc(100% - 6px);right:12px;width:200px;background:#fff;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:2px}
+body.v3c-m2ui .v3c-m2add-layer button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;border:0;background:none;border-radius:6px;padding:8px 10px;text-align:left;cursor:pointer;color:#191919}
+body.v3c-m2ui .v3c-m2add-layer button:hover,body.v3c-m2ui .v3c-m2add-layer button:focus-visible{background:#f2f3f7;outline:none}
+body.v3c-m2ui .v3c-m2add-layer button b{font-size:12px;font-weight:700}
+body.v3c-m2ui .v3c-m2add-layer button span{font-size:11px;color:#8a8a8a}
+body.v3c-m2ui .v3c-m2add-layer button.cur b::after{content:' · 추가됨';color:#19234B;font-weight:400}
+body.v3c-m2ui #app .cvinner>#mc-media2.v3c-m2-hide{display:none!important}
+body.v3c-m2ui #mc-media2>.mh>span,body.v3c-m2ui #mc-media2>.mh>.sw{display:none!important}
+body.v3c-m2ui .v3c-m2x{margin-left:auto;width:20px;height:20px;border:0;background:none;color:#555;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;border-radius:4px}
+body.v3c-m2ui .v3c-m2x:hover{background:rgba(0,0,0,.06);color:#191919}
+</style>
+<script id="v3c-m2add">
+(function(){
+ const on=()=>/uxi-c\.html/.test(location.pathname)&&document.body.dataset.uxi!=='asis'&&typeof S!=='undefined'&&S.page==='create'&&typeof D!=='undefined'&&!!D;
+ const TYPES=[{v:'리스트',l:'리스트형',d:'이미지와 문구를 한 줄씩 나열'},{v:'카탈로그',l:'타일형',d:'이미지를 타일로 나란히 배치'}];
+ const PLUS='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+ const XI='<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+ let open=false;
+ const vmOf=m=>m.a6?.img2?.vm==='카탈로그'?'카탈로그':'리스트';
+ const lblOf=m=>TYPES.find(t=>t.v===vmOf(m)).l;
+ function deco(){
+  const ok=on();document.body.classList.toggle('v3c-m2ui',ok);if(!ok)return;
+  const ci=document.querySelector('#app .cvinner'),c2=document.getElementById('mc-media2');
+  let fx=ci?.querySelector(':scope>.v3c-m2add');
+  if(!ci||!c2||c2.parentElement!==ci){fx?.remove();open=false;return}
+  const m=M(),isOn=!c2.classList.contains('off');
+  if(!fx){fx=document.createElement('div');fx.className='v3c-m2add'}
+  const first=[...ci.children].find(c=>c.classList.contains('mcard')&&c!==fx);
+  if(fx.parentElement!==ci||fx.nextElementSibling!==first)ci.insertBefore(fx,first||null);
+  const sig=`${isOn}|${vmOf(m)}|${open}`;
+  if(fx.dataset.sig!==sig){fx.dataset.sig=sig;
+   fx.innerHTML=`<div class="v3c-m2add-h">소재 추가<span>(선택)</span><button type="button" class="v3c-m2add-plus" data-m2add="open" aria-haspopup="menu" aria-expanded="${open}" aria-label="소재 추가 — 리스트형·타일형 선택">${PLUS}</button></div>${open?`<div class="v3c-m2add-layer" role="menu" aria-label="추가할 소재 유형">${TYPES.map(t=>`<button type="button" role="menuitem" data-m2add="${t.v}" class="${isOn&&vmOf(m)===t.v?'cur':''}"><b>${t.l}</b><span>${t.d}</span></button>`).join('')}</div>`:''}`}
+  c2.classList.toggle('v3c-m2-hide',!isOn);
+  const mh=c2.querySelector(':scope>.mh');if(!mh||!isOn)return;
+  const t=`소재 추가 · ${lblOf(m)}`,tn=[...mh.childNodes].find(n=>n.nodeType===3);
+  if(tn&&tn.textContent!==t)tn.textContent=t;
+  if(!mh.querySelector(':scope>.v3c-m2x'))mh.insertAdjacentHTML('beforeend',`<button type="button" class="v3c-m2x" data-m2add="x" aria-label="소재 추가(${lblOf(m)}) 삭제">${XI}</button>`)}
+ let q=0;new MutationObserver(()=>{if(!q){q=1;queueMicrotask(()=>{q=0;try{deco()}catch(e){console.error(e)}})}}).observe(document.body,{childList:true,subtree:true});
+ const sw=()=>document.querySelector('#mc-media2>.mh>.sw');
+ const redraw=()=>{try{render()}catch(e){console.error(e)}};
+ function add(v){const m=M(),c2=document.getElementById('mc-media2'),isOn=c2&&!c2.classList.contains('off');open=false;
+  m.a6??={};const o=m.a6.img2={...(m.a6.img2||{}),vm:v};if(v==='리스트')o.pos??='l';
+  try{if(typeof VM_RATIO!=='undefined'&&VM_RATIO[v]&&!VM_RATIO[v].includes(o.ratio))o.ratio=VM_RATIO[v][VM_RATIO[v].length-1]}catch(_){}
+  if(!isOn){/* 새로 추가 → 고정 카드 바로 아래(카드 순서 맨 앞) */
+   const ci=document.querySelector('#app .cvinner'),keys=[...ci.querySelectorAll(':scope>[data-b2k]')].map(x=>x.dataset.b2k).filter(k=>k!=='media2');
+   m.b2ord=['media2',...keys];const s=sw();if(s){s.click();return}}
+  redraw()}
+ document.addEventListener('click',e=>{if(!on())return;const b=e.target.closest?.('[data-m2add]');
+  if(!b){if(open&&!e.target.closest?.('.v3c-m2add')){open=false;deco()}return}
+  e.preventDefault();e.stopPropagation();const a=b.dataset.m2add;
+  if(a==='open'){open=!open;deco();if(open)document.querySelector('.v3c-m2add-layer button')?.focus({preventScroll:true});return}
+  if(a==='x'){open=false;const s=sw();if(s)s.click();setTimeout(()=>document.querySelector('.v3c-m2add-plus')?.focus({preventScroll:true}),0);return}
+  add(a)},true);
+ document.addEventListener('keydown',e=>{if(open&&e.key==='Escape'){open=false;deco();document.querySelector('.v3c-m2add-plus')?.focus({preventScroll:true})}});
+})();
+</script>
 </body>
 </html>
