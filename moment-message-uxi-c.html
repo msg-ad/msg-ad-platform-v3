@@ -11814,7 +11814,10 @@ body.v3c-m2ui .v3c-m2add-layer button:disabled{cursor:default;opacity:.55;backgr
 body.v3c-m2ui .v3c-m2x{margin-left:auto;width:20px;height:20px;border:0;background:none;color:#555;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;border-radius:4px}
 /* (12-31) 미리보기 — 카탈로그 묶음 카드가 이어지면 사이 간격 11 하나만(위 묶음 아래 여백 11 + 아래 묶음 위 여백 11 겹침 방지) */
 .bubble>.m3cat[data-m2k]+.m3cat[data-m2k]{padding-top:0!important}
-.bubble>.a6-wl2[data-m2k]+.a6-wl2[data-m2k]{padding-top:0!important}/* 리스트 카드가 이어질 때도 행 간격 11 하나만 */
+.bubble>.a6-wl2[data-m2k]+.a6-wl2[data-m2k]{padding-top:0!important}
+/* (12-31) 모션 텍스트(이미지 아래 띠)·타이머·추가 탐색 바로 아래 리스트 = 위 11 · 리스트 다음 카탈로그 = 리스트 아래 11만(겹침 22 방지) */
+.bubble>:is(.ux-motion,.t2,.ux-ex-head)+.a6-wl2[data-m2k]{padding-top:11px!important}
+.bubble>.a6-wl2[data-m2k]+.m3cat[data-m2k]{padding-top:0!important}/* 리스트 카드가 이어질 때도 행 간격 11 하나만 */
 body.v3c-m2ui .v3c-m2x:hover{background:rgba(0,0,0,.06);color:#191919}
 </style>
 <script id="v3c-m2add">
