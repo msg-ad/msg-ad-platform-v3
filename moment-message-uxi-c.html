@@ -11373,15 +11373,20 @@ html.v3av-freeze body>:not(.v3av-wrap):not(.v3av-fz){opacity:0!important}html.v3
   {n:'추가 탐색 버튼 위',vm:'기본',al:'l',ord:['media',MO,'title','body',BB,EX,TI,'b1']},
   {n:'버튼 · 이미지 · 문구',vm:'그리드',al:'c',ord:['b1','media','title','body',BB,TI,EX,MO]},
   {n:'타일 2×2 · 텍스트 먼저',vm:'타일',tl:'2×2',al:'c',ord:['title','body',BB,'media',MO,'b1',TI,EX]},
-  /* (12-31) C안 소재 추가(B안과 같은 옵션 — 리스트 1~5 · 카탈로그 2~10 · 리스트 좌우) 배치 8가지: C는 위치가 자유라 소재 추가도 맨 위 · 문구 사이 · 버튼 위/아래 등 어디든 (배치안은 목업 가정) */
-  {n:'리스트 · 소재 바로 아래',vm:'기본',al:'l',m2:'리스트',ord:[TI,'media',MO,'media2','title','body',BB,'b1',EX]},
-  {n:'카탈로그 맨 위',vm:'기본',al:'c',m2:'카탈로그',ord:['media2','title','body','media',MO,BB,'b1',TI,EX]},
-  {n:'리스트 · 타이틀과 홍보문구 사이',vm:'기본',al:'l',m2:'리스트',p2:'r',k2:3,ord:['title','media2','body','media',MO,BB,'b1',TI,EX]},
-  {n:'카탈로그 · 버튼 아래',vm:'그리드',al:'l',m2:'카탈로그',k2:4,ord:['media',MO,'title','body',BB,'b1','media2',TI,EX]},
-  {n:'리스트 · 버튼 바로 위',vm:'타일',tl:'모자이크',al:'c',m2:'리스트',p2:'r',k2:2,ord:[TI,'media',MO,'title','body',BB,'media2','b1',EX]},
-  {n:'카탈로그 · 문구와 이미지 사이',vm:'기본',al:'l',m2:'카탈로그',ord:[EX,'title','body','media2','media',MO,BB,'b1',TI]},
-  {n:'2:1 · 리스트 맨 위',vm:'기본',r:'2:1',al:'l',m2:'리스트',k2:4,ord:['media2','media',MO,'title','body',BB,'b1',TI,EX]},
-  {n:'카탈로그 맨 아래 · 타일 2×2',vm:'타일',tl:'2×2',al:'c',m2:'카탈로그',k2:6,ord:['title','body','media',MO,BB,'b1',TI,EX,'media2']}];/* (12-31) 모션텍스트 = 홍보문구와 버튼 사이 *//* (12-31) 버튼 최상단 · 이미지 최하단 배치 추가 */
+  /* (12-31) C안 소재 추가 — 새 규칙 반영: 리스트 행 1개 = 카드 1개(L = 행마다 정렬 'l'/'r', 최대 5) · 카탈로그 2개 묶음 = 카드 1개(C = 묶음 수, 최대 5) · 리스트형·타일형 동시 가능 · 카드마다 위치 자유(ord 에 m2l_n · m2c_n 직접).
+     기존 8가지는 그대로 살려 규칙만 반영(행·묶음을 나눠 배치 · 행마다 정렬 섞기), 새 규칙에만 있는 경우 3가지만 추가(리스트+카탈로그 함께 2 · 최대 개수 1). 배치안은 목업 가정 */
+  {n:'리스트 · 소재 바로 아래',vm:'기본',al:'l',L:['l','r'],ord:[TI,'media',MO,'m2l_0','m2l_1','title','body',BB,'b1',EX]},
+  {n:'카탈로그 맨 위',vm:'기본',al:'c',C:1,ord:['m2c_0','title','body','media',MO,BB,'b1',TI,EX]},
+  {n:'리스트 분리 · 문구 사이 + 버튼 위',vm:'기본',al:'l',L:['r','l','r'],ord:['title','m2l_0','body','media',MO,BB,'m2l_1','m2l_2','b1',TI,EX]},
+  {n:'카탈로그 분리 · 이미지 위 + 버튼 아래',vm:'그리드',al:'l',C:2,ord:['m2c_0','media',MO,'title','body',BB,'b1','m2c_1',TI,EX]},
+  {n:'리스트 · 버튼 바로 위',vm:'타일',tl:'모자이크',al:'c',L:['r','r'],ord:[TI,'media',MO,'title','body',BB,'m2l_0','m2l_1','b1',EX]},
+  {n:'카탈로그 · 문구와 이미지 사이',vm:'기본',al:'l',C:1,ord:[EX,'title','body','m2c_0','media',MO,BB,'b1',TI]},
+  {n:'2:1 · 리스트 지그재그 맨 위',vm:'기본',r:'2:1',al:'l',L:['l','r','l','r'],ord:['m2l_0','m2l_1','m2l_2','m2l_3','media',MO,'title','body',BB,'b1',TI,EX]},
+  {n:'카탈로그 맨 아래 · 타일 2×2',vm:'타일',tl:'2×2',al:'c',C:3,ord:['title','body','media',MO,BB,'b1',TI,EX,'m2c_0','m2c_1','m2c_2']},
+  /* 새 규칙에만 있는 경우 — 리스트형 + 타일형 함께 · 최대 개수(리스트 5 + 카탈로그 5묶음, 카드마다 번갈아 배치) */
+  {n:'리스트 + 카탈로그 · 소재 아래',vm:'기본',al:'l',L:['l'],C:1,ord:['media',MO,'m2l_0','m2c_0','title','body',BB,'b1',TI,EX]},
+  {n:'카탈로그 위 · 리스트 버튼 위',vm:'그리드',al:'c',L:['r','l'],C:1,ord:[TI,'m2c_0','title','body','media',MO,BB,'m2l_0','m2l_1','b1',EX]},
+  {n:'최대 · 리스트 5 + 카탈로그 5',vm:'기본',al:'l',L:['l','r','l','r','l'],C:5,ord:['media',MO,'title','body','m2l_0','m2c_0','m2l_1','m2c_1','m2l_2','m2c_2','m2l_3','m2c_3','m2l_4','m2c_4',BB,'b1',TI,EX]}];/* (12-31) 모션텍스트 = 홍보문구와 버튼 사이 *//* (12-31) 버튼 최상단 · 이미지 최하단 배치 추가 */
  /* (12-31) B안 = 편집기 정책 그대로 — 소재 뷰 모드 × 소재 추가(없음 · 리스트 · 카탈로그) × 순서(소재 · 소재 추가 · 타이틀+홍보문구, 버튼은 늘 맨 아래). 배치안은 목업 가정 */
  const BP=()=>/uxi-b\.html/.test(location.pathname);
  const BLAYS=[
@@ -11466,7 +11471,9 @@ html.v3av-freeze body>:not(.v3av-wrap):not(.v3av-fz){opacity:0!important}html.v3
    if(c.m2){m.a6.img2={...(m.a6.img2||{}),vm:c.m2,pos:c.p2||'l',_set:1};/* (12-31) 리스트 썸네일 좌우(p2: 'r' = 오른쪽) — 리스트 조합 6개 중 3개 오른쪽 */const P=k=>L.length?L[k%L.length]:'';
     const K=c.k2||2,PRC=[[389000,349000],[429000,399000],[259000,219000],[319000,279000],[199000,159000],[459000,409000]],GN=[0,6,1,7,3,8,2,4,5,1];/* (12-31) 개수 = 배치안 k2(없으면 2개) */
     if(c.m2==='리스트')m.m2l=Array.from({length:K},(_,j)=>({img:P(1+j),t:DUM.gs[(1+j)%DUM.gs.length],pos:c.p2||'l'}));/* (12-31) C안 리스트 카드별 정렬 */
-    else m.m2c=Array.from({length:K},(_,j)=>({mode:'discount',img:P(3+j),n:DUM.gt[GN[j%GN.length]],p:String(PRC[j%6][0]),s:String(PRC[j%6][1])}))}}}
+    else m.m2c=Array.from({length:K},(_,j)=>({mode:'discount',img:P(3+j),n:DUM.gt[GN[j%GN.length]],p:String(PRC[j%6][0]),s:String(PRC[j%6][1])}))}
+   if(CP()&&!D0.pick&&(c.L||c.C)){/* (12-31) C안 새 규칙 — 리스트 행(L: 정렬) · 카탈로그 묶음(C) 따로, 함께도 가능 */const IL=D0.imgs||[],Q=k=>IL.length?IL[k%IL.length]:'',PR=[[389000,349000],[429000,399000],[259000,219000],[319000,279000],[199000,159000],[459000,409000]],GQ=[0,6,1,7,3,8,2,4,5,1],NL=(c.L||[]).slice(0,5),NC=Math.min(5,c.C||0);
+    m.on.media2=NL.length>0;m.on.media3=NC>0;m.m2l=NL.map((p,j)=>({img:Q(1+j),t:DUM.gs[(1+j)%DUM.gs.length],pos:p==='r'?'r':'l'}));m.m2c=Array.from({length:NC*2},(_,j)=>({mode:'discount',img:Q(3+j),n:DUM.gt[GQ[j%GQ.length]],p:String(PR[j%6][0]),s:String(PR[j%6][1])}))}}}
  function restore(){if(!D0||!dirty)return;const m=M(),st=window.__UXB.uxs(),s=D0.save;m.v=JSON.parse(s.v);m.on=JSON.parse(s.on);m.a6=JSON.parse(s.a6);st.on=JSON.parse(s.stOn);st.o=JSON.parse(s.o);if(s.b2!==undefined){const b2=JSON.parse(s.b2);if(b2)m.b2ord=b2;else delete m.b2ord}if(s.m2l!==undefined){const x=JSON.parse(s.m2l);if(x)m.m2l=x;else delete m.m2l}if(s.m2c!==undefined){const x=JSON.parse(s.m2c);if(x)m.m2c=x;else delete m.m2c}window.__b2PvKeys=null;dirty=false;try{rePv()}catch(e){console.error(e)}try{window.__UXB.refresh()}catch(e){}}
  async function pump(){if(busy)return;busy=true;const my=run;
   try{while(W&&my===run&&want.size){const [k,set]=want.entries().next().value;want.delete(k);if(cache.has(k)){set.forEach(fill);continue}
