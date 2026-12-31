@@ -2347,7 +2347,7 @@ function mods(m){
  if(p==='brandpick')L.push({k:'memo',l:'의견 및 증빙',kind:'memo'});
  return L;
 }
-const isOn=(m,d)=>d.req||(d.kind==='listItem'?m.list.length>d.i:d.kind==='brandAdd'?m.on.chadd!==false:m.on[d.k]);
+const isOn=(m,d)=>d.req||d.kind==='m2row'||d.kind==='m2set'||(d.kind==='listItem'?m.list.length>d.i:d.kind==='brandAdd'?m.on.chadd!==false:m.on[d.k]);
 function cnt(v,max,path){
  const meta=path?messageTextMeta(path):null,value=`${(v||'').length}${max?' / '+max:''}`;
  return meta?`<span class="cnt text-count"><span class="cnt-value">${value}</span><i aria-hidden="true"></i><button data-act="texthistory" data-path="${path}" aria-label="${meta.label} 최근 사용" aria-expanded="false"><img src="assets/catalog-history.svg" alt=""></button></span>`:`<span class="cnt">${value}</span>`;
@@ -2407,6 +2407,8 @@ function renderMod(d){
  case 'personalbtn':return card(d,()=>`<p class="catalog-description">상품 카탈로그에 입력된 상품별 URL로 자동 랜딩됩니다.</p>${inp('v.b1l',v.b1l,d.max,'버튼명을 입력하세요')}`);
  case 'media':return card(d,()=>drop('v.media',v.media,d.img?'이미지를 등록하세요.':'이미지 또는 동영상을 등록하세요.',0,v.mediaVideo)+(m.type==='wide'&&!v.mediaVideo?landing('v.media'):''));
  case 'media3':return card(d,()=>m2cEd(m));/* (12-31) C안 타일형 */
+ case 'm2row':return card(d,()=>v3m2rowEd(m,d.i));/* (12-31) C안 — 리스트 행 1개 = 카드 1개 */
+ case 'm2set':return card(d,()=>m2cEd(m,d.g));/* (12-31) C안 — 카탈로그 2개 묶음 = 카드 1개 */
  case 'media2':return card(d,()=>(V3C()||(m.a6?.img2?.vm||'리스트')==='리스트')?(L=>`<div class="m2-items">${L.map((it,i)=>`<div class="m2-item">${L.length>1?`<button type="button" class="material-delete m2-rm" data-act="m2rm" data-i="${i}" aria-label="리스트${i+1} 삭제" title="리스트 삭제"><img src="assets/material-close.svg" alt=""></button>`:''}<div class="wide-list-editor m2-list"><div class="wide-list-fields">${drop(`m2l.${i}.img`,it.img,'',true,m.libraryAssets?.[`m2l.${i}.img`]?.[0]?.kind==='video')}${wideListField(`m2l.${i}.t`,it.t,30,'홍보문구를 입력하세요',true)}</div></div>${landing(`m2l.${i}.`)}</div>`).join('')}</div>${L.length<M2MAX?`<button type="button" class="a6-wl-add m2-add" data-act="m2add">+ 리스트 추가</button>`:''}`)(m2lOf(m)):m2cEd(m));/* (12-29) 카탈로그 뷰모드 = 카탈로그 아이템 2개 한 세트 *//* (12-29) 리스트 뷰모드 = 와이드리스트 리스트 행 입력(썸네일 + 홍보문구 30 + 랜딩) *//* (12-29) v2 소재 추가 */
  case 'video':return card(d,()=>drop('v.video',v.video,'동영상을 등록하세요. (KAMP 업로드 동영상 불러오기 가능)',0,1)+`<div class="fld"><select data-p="v.vsrc"><option>직접 업로드</option><option>KAMP 동영상 불러오기</option></select></div>`);
  case 'btn':return card(d,()=>m.type==='spotlight'?spotlightNotice('버튼의 랜딩은 웹뷰 랜딩과 동일합니다.')+inp('v.b1l',v.b1l,8,'버튼명을 입력하세요.'):btnBody('v.'+d.k,d.max));
@@ -3277,7 +3279,7 @@ function renderMessageBubble(m,on,{friend=false}={}){
  const body=on('body')?`<div class="bd">${previewText(v.body,'홍보문구')}</div>`:'';
  const copy=t==='video'?`${title}${body?`<div class="bpad">${body}</div>`:''}`:`${title||body?`<div class="bpad">${title}${body}</div>`:''}`;
  const m2list=V3C()||(m.a6?.img2?.vm||'리스트')==='리스트';const media3=V3C()&&(t==='basic'||t==='wide')&&on('media3')?`<div class="bmedia2 m2cat m3cat"><div class="catalog-preview-grid">${m2cOf(m).map(x=>m2cPv(x)).join('')}</div></div>`:'';const media2=(t==='basic'||t==='wide')&&on('media2')/* (12-31) C안 — 와이드 이미지에도 소재 추가(B안과 같음) */?(m2list?`<div class="wide-list-items a6-wl2">${m2lOf(m).map((it,i)=>`<div class="wide-list-row m2row">${previewMedia(m,`m2l.${i}.img`,it.img,49,49,{fixed:true})}<div>${previewText(it.t,'리스트 홍보문구')}</div></div>`).join('')}</div>`:`<div class="bmedia2 m2cat"><div class="catalog-preview-grid">${m2cOf(m).map(x=>m2cPv(x)).join('')}</div></div>`):'';/* (12-29) v2 소재 추가 — 홍보문구와 버튼 사이 */
- return `<div class="bwrap"><div class="bubble ${t}-bubble">${media}${media2+media3+copy}${web?'':actions}</div></div>`;/* (12-29) 소재 추가 리스트 = 위 이미지 바로 아래 */
+ return `<div class="bwrap"><div class="bubble ${t}-bubble">${media}${(V3C()?v3m2Pv(m,t):media2+media3)+copy}${web?'':actions}</div></div>`;/* (12-29) 소재 추가 리스트 = 위 이미지 바로 아래 */
 }
 ACT.pvpage=el=>{M().previewPage=+el.dataset.i;rePv()};
 /* (12-29) v2 소재 추가 리스트 — 리스트마다 이미지·홍보문구·랜딩 따로(m.m2l), 최대 M2MAX개(12-29 사용자 지정 5개) */
@@ -3288,7 +3290,7 @@ function m2cPv(x){const mode=x.mode||'discount';let prices='';
  if(mode!=='content'){const hp=MessagePolicy.present(x.p),hs=MessagePolicy.present(x.s);
   prices=hp?`${hs?`<div class="catalog-original-price">${esc(x.pn||'')} <span>${num(+x.p)}원</span></div>`:''}<div class="catalog-sale">${hs&&mode==='discount'&&+x.p>0?`<em>${Math.floor((1-x.s/x.p)*100)}%</em>`:hs?esc(x.sn||''):''}${num(+(hs?x.s:x.p))}원</div>`:'<div class="catalog-sale ph">가격 정보</div>'}
  return `<div class="catalog-preview-item"><div class="th" style="background-image:${bg(x.img)}"></div><div class="catalog-item-copy"><p class="catalog-item-title">${previewText(x.n,mode==='content'?'타이틀':'상품명')}</p>${mode==='content'?`<p class="catalog-item-description">${previewText(x.d,'홍보문구')}</p>`:prices}</div></div>`}
-function m2cEd(m){
+function m2cEd(m,only){
  const amt=(path,value,ph,dis=false)=>`<div class="fld commerce-amount"><input data-p="${path}" value="${esc(value??'')}" inputmode="numeric" placeholder="${ph}" ${dis?'disabled':''}><span>원</span></div>`;
  const money=(path,value,ph)=>`<div class="catalog-money-row">${amt(path,value,ph)}<select aria-label="가격 통화"><option>원화(원)</option></select></div>`;
  const lab=t=>`<div class="catalog-field-label">${t}</div>`;
@@ -3296,6 +3298,7 @@ function m2cEd(m){
   const ch=`<div class="catalog-mode" role="group" aria-label="카탈로그 아이템 ${i+1} 표시 유형">${[['discount','상품 할인율 강조'],['price','상품 가격 강조'],['content','콘텐츠']].map(([k,n])=>`<label><input type="radio" name="m2c-mode-${i}" value="${k}" data-act="m2cmode" data-i="${i}" ${mode===k?'checked':''}>${n}</label>`).join('')}</div>`;
   const pr=mode==='content'?`${lab('홍보문구')}${catalogField(b+'d',it.d,22,'홍보문구를 입력하세요.')}`:mode==='price'?`${lab('일반 가격')}${inp(b+'pn',it.pn,4,'일반 가격명을 입력하세요.')}${money(b+'p',it.p,'일반 가격을 입력하세요.')}${lab('강조 가격')}${inp(b+'sn',it.sn,5,'강조 가격명을 입력하세요.')}${money(b+'s',it.s,'강조 가격을 입력하세요.')}`:`${lab('가격정보')}${money(b+'p',it.p,'정상 가격을 입력하세요.')}${amt(b+'s',it.s,'할인 가격을 입력하세요.',!MessagePolicy.present(it.p)||+it.p<=0)}`;
   return `<div class="m2c-item catalog-item catalog-item-small" data-mode="${mode}"><div class="m2c-h">카탈로그 아이템 ${i+1}</div>${ch}<div class="catalog-material-row">${drop(b+'img',it.img,'',true)}${catalogField(b+'n',it.n,20,`${nl}을 입력하세요.`,true)}</div>${pr}${landing(b)}</div>`};
+ if(only!=null)return `<div class="m2-items m2c-items"><div class="m2-item m2c-set">${one(L[only*2]||{},only*2)}${one(L[only*2+1]||{},only*2+1)}</div></div>`;/* (12-31) C안 묶음 카드 */
  return `<div class="m2-items m2c-items">${Array.from({length:N},(_,g)=>`<div class="m2-item m2c-set">${N>1?`<button type="button" class="material-delete m2-rm" data-act="m2crm" data-i="${g}" aria-label="카탈로그${g+1} 삭제" title="카탈로그 삭제"><img src="assets/material-close.svg" alt=""></button>`:''}${one(L[g*2],g*2)}${one(L[g*2+1],g*2+1)}</div>`).join('')}</div>${N<M2MAX?'<button type="button" class="a6-wl-add m2-add" data-act="m2cadd">+ 카탈로그 추가</button>':''}`}
 ACT.m2cadd=()=>{const L=m2cOf(M());if(L.length/2<M2MAX)L.push({},{});render()};
 ACT.m2crm=el=>{document.activeElement?.blur?.();const m=M(),L=m2cOf(m),g=+el.dataset.i;if(L.length>2)L.splice(g*2,2);if(m.landingOpen)Object.keys(m.landingOpen).filter(k=>k.startsWith('m2c.')).forEach(k=>delete m.landingOpen[k]);render()};
@@ -9343,7 +9346,7 @@ body[data-plan="B"] #ust .usp-op .ux-replay{margin-top:0;height:40px;border:1px 
  const st=k=>{const m=M();m.a6??={};const kind=k==='mc-cards'||k==='mc-intro'?'img':k;return m.a6[kind]??={...DEF[CARDS[k]||kind],...((window.__B3A6()||(m.type==='widelist'&&kind==='title'))&&TD[m.type]?.[kind]||{})}};/* (12-21) a-6 와이드리스트 타이틀 기본 = 원래 모습(가운데) */
  const kindOf=id=>CARDS[id]==='img'?'img':CARDS[id];
  /* (12-18) b-3 캐러셀(피드·커머스) — 소재·타이틀·홍보문구 옵션은 지금 고른 카드에만(카드별 a6) */
- const sto=id=>{const k=kindOf(id);if(id==='mc-media2'){const m=M();m.a6??={};return m.a6.img2??={...DEF.img}}/* (12-29) 소재 추가 — 소재와 따로 */if(k==='lr'){const m=M();m.a6??={};return m.a6[id]??={pos:'l'}}/* (12-18) a-6 도 b-3 처럼 캐러셀 카드별 */if(String(id).startsWith('mc-cards:')){const m=M(),cc=m.cc??0,o=cc===-1?(m.intro??={}):m.cards?.[cc];if(o){o.a6??={};const kk=k==='ititle'?'title':k==='ibody'?'body':k;return o.a6[kk]??={...DEF[k],...(window.__B3A6()?(k==='ititle'||k==='ibody'?{}:TD[m.type]?.[k]||{}):/* (12-18) a-6 기본값 = A안 미리보기 원래 모습(비율 Auto · 홍보문구 검정 · 커머스 상품 타이틀 보통) */(k==='body'||k==='ibody'?{col:'k'}:k==='title'&&m.type==='carcom'?{fw:'r'}:{}))}}}return st(k==='img'?'img':k)};
+ const sto=id=>{const k=kindOf(id);if(/^mc-m2l_\d+$/.test(id)){const m=M();return (Array.isArray(m.m2l)&&m.m2l[+id.slice(7)])||{}}/* (12-31) C안 리스트 카드별 정렬 = 행에 저장 */if(id==='mc-media2'){const m=M();m.a6??={};return m.a6.img2??={...DEF.img}}/* (12-29) 소재 추가 — 소재와 따로 */if(k==='lr'){const m=M();m.a6??={};return m.a6[id]??={pos:'l'}}/* (12-18) a-6 도 b-3 처럼 캐러셀 카드별 */if(String(id).startsWith('mc-cards:')){const m=M(),cc=m.cc??0,o=cc===-1?(m.intro??={}):m.cards?.[cc];if(o){o.a6??={};const kk=k==='ititle'?'title':k==='ibody'?'body':k;return o.a6[kk]??={...DEF[k],...(window.__B3A6()?(k==='ititle'||k==='ibody'?{}:TD[m.type]?.[k]||{}):/* (12-18) a-6 기본값 = A안 미리보기 원래 모습(비율 Auto · 홍보문구 검정 · 커머스 상품 타이틀 보통) */(k==='body'||k==='ibody'?{col:'k'}:k==='title'&&m.type==='carcom'?{fw:'r'}:{}))}}}return st(k==='img'?'img':k)};
  const btn=(id,f,v,label,onv,x='')=>`<button type="button" class="${onv?'on':''}" data-a6="${id}" data-f="${f}" data-v="${v}" aria-pressed="${onv}" ${x}>${label}</button>`;
  const IC={ratio:'<rect x="3.5" y="5" width="13" height="10" rx="1.6"/><path d="M6.5 8v4M13.5 8v4"/>',fw:'<path d="M6 4h5a3 3 0 0 1 0 6H6zM6 10h6a3 3 0 0 1 0 6H6z"/>',col:'<path d="M10 3.5c2.6 3.2 4.5 5.6 4.5 8a4.5 4.5 0 0 1-9 0c0-2.4 1.9-4.8 4.5-8z"/>',al:'<path d="M4 3.5v13M7 7h9M7 13h6"/>',hd:'<path d="M4 6h7M15 6h1M4 14h1M9 14h7"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/>',vm:'<rect x="3.5" y="3.5" width="5.5" height="5.5" rx="1.2"/><rect x="11" y="3.5" width="5.5" height="5.5" rx="1.2"/><rect x="3.5" y="11" width="5.5" height="5.5" rx="1.2"/><rect x="11" y="11" width="5.5" height="5.5" rx="1.2"/>'};
  /* (12-24) v2 — 소재 컴포넌트 옵션: 비율 아래 뷰모드(기본 · 리스트 · 그리드 · 타일). 지금은 옵션 선택만(미리보기 반영 없음) */
@@ -9354,7 +9357,7 @@ body[data-plan="B"] #ust .usp-op .ux-replay{margin-top:0;height:40px;border:1px 
  const row=(lab,inner,cls='',k='ratio')=>`<div class="a6-f">${ico(k)}<span class="a6-lab">${lab}</span><div class="a6-g ${cls}">${inner}</div></div>`;
  function block(id){
   const k=kindOf(id),o=sto(id);let h='';
-  if(id==='mc-media2'&&(V3C()||(o.vm||'리스트')==='리스트')){o.pos??='l';h=row('정렬',['l','r'].map(p=>btn(id,'pos',p,LR[p],o.pos===p,`aria-label="이미지 ${p==='l'?'왼쪽':'오른쪽'}"`)).join(''),'ic','al')+(V3C()?'':row('뷰 모드',VMS2.map(v=>btn(id,'vm',v,v,(VMS2.includes(o.vm)?o.vm:'리스트')===v)).join(''),'','vm'))}/* (12-29) 소재 추가 리스트 = 정렬 + 뷰모드 · (12-31) C안은 정렬만 */
+  if((id==='mc-media2'||/^mc-m2l_\d+$/.test(id))&&(V3C()||(o.vm||'리스트')==='리스트')){o.pos??='l';h=row('정렬',['l','r'].map(p=>btn(id,'pos',p,LR[p],o.pos===p,`aria-label="이미지 ${p==='l'?'왼쪽':'오른쪽'}"`)).join(''),'ic','al')+(V3C()?'':row('뷰 모드',VMS2.map(v=>btn(id,'vm',v,v,(VMS2.includes(o.vm)?o.vm:'리스트')===v)).join(''),'','vm'))}/* (12-29) 소재 추가 리스트 = 정렬 + 뷰모드 · (12-31) C안은 정렬만 */
   else if(id==='mc-media2')h=row('뷰 모드',VMS2.map(v=>btn(id,'vm',v,v,(VMS2.includes(o.vm)?o.vm:'리스트')===v)).join(''),'','vm');/* (12-29) 카탈로그 = 타일 2개 고정이라 비율 없음 */
   else if(k==='img'){/* (12-27) v2 — 뷰모드별 허용 비율(타일 1:1만 · 그리드 1:1·3:4만), 나머지 비활성 *//* (12-31) 캐러셀 — 카드 하나라도 타일이면 Intro·모든 카드 1:1 고정, 타일 아닌 카드도 다른 비율 비활성 */const CAR=id==='mc-cards:media'?(()=>{const mm=M();return [mm.intro,...(mm.cards||[])].filter(Boolean)})():[];const CT=CAR.some(x=>x?.a6?.img?.vm==='타일');if(CT)CAR.forEach(x=>{x.a6??={};x.a6.img??={};x.a6.img.ratio='1:1';x.a6.img._set=1});const al=CT?['1:1']:(id==='mc-media'||id==='mc-list1'||id==='mc-cards:media'||id==='mc-cat:hero')&&VM_RATIO[o.vm];if(al&&!al.includes(o.ratio))o.ratio=al[al.length-1];h=row('비율',RATIOS.map(v=>btn(id,'ratio',v,v,o.ratio===v,al&&!al.includes(v)?`disabled aria-disabled="true" title="${CT&&o.vm!=='타일'?'타일 뷰 모드 캐러셀이 있어 1:1':o.vm+' 뷰 모드에서는 '+al.join(' · ')}만 선택할 수 있어요"`:'')).join(''),'','ratio');if(id==='mc-media'||id==='mc-cards:media'||id==='mc-cat:hero'/* (12-31) 카탈로그 첫 아이템(홀수 = 와이드)도 와이드 이미지 뷰모드 */||false/* (12-30) v3-car-vm 캐러셀 소재도 뷰모드(기본·그리드·타일) — 옵션 선택만, 카드별 */){/* (12-30) v3-wl1-vm3 리스트1은 뷰모드 없음(비율만) */const VV=id==='mc-list1'?VMS.filter(x=>x!=='그리드'):VMS;/* (12-30) v3-wl1-vm2 와이드리스트 리스트1 = 기본 · 타일만 */h+=row('뷰 모드',VV.map(v=>btn(id,'vm',v,v,(VV.includes(o.vm)?o.vm:'기본')===v)).join(''),'','vm')}if((id==='mc-media'||id==='mc-cards:media'||id==='mc-cat:hero')&&o.vm==='타일')h+=`<div class="a6-f a6-sub"><span class="a6-ic v3-sub-ic" aria-hidden="true">ㄴ</span><span class="a6-lab">타일 구성</span><div class="a6-g ">${TLS.map(v=>btn(id,'tl',v,v,(TLS.includes(o.tl)?o.tl:'모자이크')===v)).join('')}</div></div>`;if(id==='mc-media2')h+=row('뷰 모드',VMS2.map(v=>btn(id,'vm',v,v,(VMS2.includes(o.vm)?o.vm:'리스트')===v)).join(''),'','vm')}
   else if(k==='lr')h=row('정렬',['l','r'].map(p=>btn(id,'pos',p,LR[p],o.pos===p,`aria-label="이미지 ${p==='l'?'왼쪽':'오른쪽'}"`)).join(''),'ic','al');
@@ -9408,7 +9411,7 @@ body[data-plan="B"] #ust .usp-op .ux-replay{margin-top:0;height:40px;border:1px 
  document.addEventListener('click',e=>{const t=e.target.closest?.('#pv .a6-vm-th[data-vsel],#brand-preview-panel .a6-vm-th[data-vsel]');if(!t||!t.style.backgroundImage)return;e.preventDefault();e.stopPropagation();const o=sto('mc-media'),nv=+t.dataset.vsel;o.vlock=o.vlock&&o.vsel===nv?0:1;o.vsel=nv;fix()},true);/* (12-27) 미리보기 썸네일: 누르면 그 장 고정, 고정된 장을 한 번 더 누르면 자동 넘김 */
  function fixCards(){const b3=window.__B3A6();
   vmgEd();
-  document.querySelectorAll('#app .cvinner>.mcard').forEach(c=>{if(!CARDS[c.id])return;if((B3ONLY.has(c.id)&&!b3)||(AONLY.has(c.id)&&b3)){c.querySelector(':scope>.a6-opt:not(.cpt-opt)')?.remove();return}putOpt(c,c.id)});
+  document.querySelectorAll('#app .cvinner>.mcard').forEach(c=>{if(!CARDS[c.id]&&!/^mc-m2l_\d+$/.test(c.id))return;if((B3ONLY.has(c.id)&&!b3)||(AONLY.has(c.id)&&b3)){c.querySelector(':scope>.a6-opt:not(.cpt-opt)')?.remove();return}putOpt(c,c.id)});
   /* (12-18) a-6 도 b-3 과 같은 캐러셀(카드별)·카탈로그(홀수 상단 큰 이미지) 옵션 */
   document.querySelectorAll('#app #mc-cards [data-feed-section],#app #mc-cards [data-commerce-section]').forEach(c=>{const k=c.dataset.feedSection||c.dataset.commerceSection,intro=k!=='media'&&!!c.closest('[data-page="intro"]');putOpt(c,['media','title','body'].includes(k)?'mc-cards:'+(intro?'i':'')+k:null)});
   const m=M(),cards=[...document.querySelectorAll('#app #mc-cat [id^="mc-cat-"]')];
@@ -9451,7 +9454,7 @@ body[data-plan="B"] #ust .usp-op .ux-replay{margin-top:0;height:40px;border:1px 
    /* (12-24) v2 뷰모드 — 소재 이미지 영역을 기본 · 리스트 · 그리드 · 타일 배치로 (등록한 이미지를 칸마다 반복) */
    if(!car)r.querySelectorAll('.bwrap .bubble:not(.carousel-card):not(.carousel-intro) > .bimg, .wide-list-hero .bimg').forEach(b=>pVm(b,im));/* (12-30) v3 리스트1 뷰모드 */
    /* 와이드리스트 리스트2~4 좌우 — 행 순서 = 리스트2부터 */
-   r.querySelectorAll('.a6-wl2>.m2row').forEach(w=>{w.style.flexDirection=a.img2?.pos==='r'?'row-reverse':''});/* (12-29) 소재 추가 리스트 정렬 */
+   r.querySelectorAll('.a6-wl2>.m2row').forEach(w=>{const k=w.parentElement?.dataset.m2k,p=k?w.dataset.pos:a.img2?.pos;w.style.flexDirection=p==='r'?'row-reverse':''});/* (12-31) C안 — 리스트 카드마다 정렬 *//* (12-29) 소재 추가 리스트 정렬 */
    r.querySelectorAll('.wide-list-row:not(.m2row)').forEach((w,i)=>{const o=a['mc-list'+(i+2)];w.style.flexDirection=o&&o.pos==='r'?'row-reverse':''});
    if(!car)[['title','.bt, .list-bubble > .list-heading'],['body','.bd']].forEach(([k,q])=>{const o=a[k];r.querySelectorAll(q).forEach(e=>{if(!o){if(e.dataset.a6c){e.style.fontWeight=e.style.color=e.style.textAlign=e.style.justifyContent='';delete e.dataset.a6c}return}
     e.dataset.a6c='1';e.style.fontWeight=o.fw==='b'?'700':'400';e.style.color=(dk?DCOL:COL)[o.col];e.style.textAlign=o.al==='c'?'center':'left';if(e.classList.contains('list-heading'))e.style.justifyContent=o.al==='c'?'center':'flex-start'})});
@@ -9479,7 +9482,7 @@ body[data-plan="B"] #ust .usp-op .ux-replay{margin-top:0;height:40px;border:1px 
  document.addEventListener('click',e=>{const fb=e.target.closest?.('[data-a6fold]');if(fb&&on()){e.preventDefault();e.stopPropagation();const id=fb.dataset.a6fold;FOLD.has(id)?FOLD.delete(id):FOLD.add(id);fix();document.querySelector(`[data-a6fold="${id}"]`)?.focus({preventScroll:true});return}
   const b=e.target.closest?.('[data-a6]');if(!b||!on())return;e.preventDefault();e.stopPropagation();
   const id=b.dataset.a6,k=kindOf(id),o=sto(id);const v=b.dataset.v;if(b.disabled)return;o[b.dataset.f]=v;o._set=1;/* (12-30) v3-car-ratio-all 캐러셀 이미지 비율 = 캐러셀 전체(Intro + 모든 카드) 동시 반영 + 안내 레이어 */if(id==='mc-cards:media'&&b.dataset.f==='ratio'){const mm=M();[mm.intro,...(mm.cards||[])].forEach(x=>{if(!x)return;x.a6??={};x.a6.img??={};x.a6.img.ratio=v;x.a6.img._set=1});setTimeout(()=>window.__v3RatioTip?.(),0)}if(b.dataset.f==='vm')o.vlock=0;if((id==='mc-media'||id==='mc-list1'||id==='mc-cards:media')&&b.dataset.f==='vm'){setTimeout(()=>{window.__UXVM?.();try{rePv()}catch(err){}},0)}if(id==='mc-media2'&&b.dataset.f==='vm'){try{render()}catch(err){console.error(err)}}if(b.dataset.f==='vm'&&VM_RATIO[v]&&!VM_RATIO[v].includes(o.ratio)){o.ratio=VM_RATIO[v][VM_RATIO[v].length-1];/* (12-30) v3-car-ratio-all 뷰모드 때문에 비율이 바뀌어도 캐러셀 전체에 같이 */if(id==='mc-cards:media'){const mm=M(),r0=o.ratio;[mm.intro,...(mm.cards||[])].forEach(x=>{if(!x)return;x.a6??={};x.a6.img??={};x.a6.img.ratio=r0;x.a6.img._set=1});setTimeout(()=>window.__v3RatioTip?.(),0)}try{rePv()}catch(err){console.error(err)}}
-  if(typeof dirty==='function'){} /* (12-18) 비율을 바꾸면 미리보기를 다시 그려 커버 슬라이드 3:4 고정도 새 비율로 다시 판단 */if(b.dataset.f==='ratio')try{rePv()}catch(err){console.error(err)}fix();window.__B3SYNC?.();
+  if(typeof dirty==='function'){} /* (12-18) 비율을 바꾸면 미리보기를 다시 그려 커버 슬라이드 3:4 고정도 새 비율로 다시 판단 */if(b.dataset.f==='ratio'||/^mc-m2l_\d+$/.test(id))try{rePv()}catch(err){console.error(err)}fix();/* (12-31) C안 리스트 카드 정렬 → 미리보기 다시 그림 */window.__B3SYNC?.();
   document.querySelector(`.a6-opt[data-a6-for="${id}"] [data-f="${b.dataset.f}"][data-v="${v}"]`)?.focus({preventScroll:true})},true);
 })();
 </script>
@@ -10761,7 +10764,7 @@ body[data-gplan="B"] #app .cvinner>.mcard>.b2-order>button{height:23px}
   /* 미리보기: 입력 카드 + 유료 아이템 카드 순서대로 말풍선 요소 다시 배치
      소재 .bimg(모션 텍스트는 이미지 위에 겹쳐 그려서 소재와 함께) · 타이머 .t2 · 추가 탐색 .ux-ex-head = 단독 블록
      타이틀 .bt · 홍보문구 .bd · 혜택 배지 .ux-in = 텍스트 묶음(.bpad) / 버튼1·2 · 쿠폰 .bubble-coupon · 다중 쿠폰 .ux-cpk = 버튼 묶음(.bubble-actions) */
-  const PV={media:'b',media2:'b',media3:'b'/* (12-29) 소재 추가(리스트·카탈로그) 단독 블록 */,'ux:timer':'b','ux:calendar':'b','ux:motion':'b'/* (12-29) 모션 텍스트도 이미지에서 떼어 단독 블록 */,title:'t',body:'t','ux:freeShippingBadge':'t',b1:'a',b2:'a',coupon:'a','ux:multiCoupon':'a'};
+  const PV=new Proxy({media:'b',media2:'b',media3:'b'/* (12-29) 소재 추가(리스트·카탈로그) 단독 블록 */,'ux:timer':'b','ux:calendar':'b','ux:motion':'b'/* (12-29) 모션 텍스트도 이미지에서 떼어 단독 블록 */,title:'t',body:'t','ux:freeShippingBadge':'t',b1:'a',b2:'a',coupon:'a','ux:multiCoupon':'a'},{get:(o,k)=>typeof k==='string'&&/^m2[lc]_\d+$/.test(k)?'b':o[k]});/* (12-31) C안 소재 추가 카드(m2l_n · m2c_n) = 단독 블록 */
   const docSort=arr=>arr.sort((x,y)=>x.compareDocumentPosition(y)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
   function applyPv(){const m=M();if(!m)return;/* (12-29) 늘 편집기 카드 순서와 같게 · (12-30) 템플릿 조합 확인 팝업이 그리는 동안은 팝업이 정한 키(window.__b2PvKeys) 기준 */const G=groups(),keys=window.__b2PvKeys||(G.length?G.map(g=>g.k):Object.keys(PV)),want=desired(keys,m.b2ord).filter(k=>PV[k]);
    const sig=want.join();
@@ -10772,11 +10775,11 @@ body[data-gplan="B"] #app .cvinner>.mcard>.b2-order>button{height:23px}
     const pads=[...b.querySelectorAll(':scope>.bpad')],acts=[...b.querySelectorAll(':scope>.bubble-actions')];
     const q1=(L,sel)=>{for(const x of L){const e=x.querySelector(sel);if(e)return e}return null};
     const rows=acts.map(x=>x.querySelector(':scope>.bubble-button-row')).filter(Boolean),row=rows[0]||null,btns=row?[...row.children]:[];
-    const m2el=b.querySelector(':scope>.a6-wl2')||b.querySelector(':scope>.bmedia2:not(.m3cat)'),m3el=b.querySelector(':scope>.m3cat');
+    const m2el=b.querySelector(':scope>.a6-wl2:not([data-m2k])')||b.querySelector(':scope>.bmedia2:not(.m3cat):not([data-m2k])'),m3el=b.querySelector(':scope>.m3cat:not([data-m2k])');
     const el={media:b.querySelector(':scope>.bimg'),media2:m2el,media3:m3el,'ux:motion':mo,'ux:timer':b.querySelector(':scope>.t2'),'ux:calendar':b.querySelector(':scope>.ux-ex-head'),
      title:q1(pads,':scope>.bt'),body:q1(pads,':scope>.bd'),'ux:freeShippingBadge':q1(pads,':scope>.ux-in')||q1(pads,':scope>.ux-bb'),
-     b1:btns[0]||null,b2:btns[1]||null,coupon:q1(acts,':scope>.bubble-coupon'),'ux:multiCoupon':q1(acts,':scope>.ux-cpk')};
-    const tops=[...new Set([el.media,m2el,m3el,mo&&mo.parentElement===b?mo:null,el['ux:timer'],el['ux:calendar'],...pads,...acts].filter(Boolean))];if(!tops.length)return;
+     b1:btns[0]||null,b2:btns[1]||null,coupon:q1(acts,':scope>.bubble-coupon'),'ux:multiCoupon':q1(acts,':scope>.ux-cpk')};b.querySelectorAll(':scope>[data-m2k]').forEach(x=>{el[x.dataset.m2k]=x});
+    const tops=[...new Set([el.media,m2el,m3el,...b.querySelectorAll(':scope>[data-m2k]'),mo&&mo.parentElement===b?mo:null,el['ux:timer'],el['ux:calendar'],...pads,...acts].filter(Boolean))];if(!tops.length)return;
     /* 지금 순서(버튼1·2는 한 줄이라 하나로 봄)와 원하는 순서가 같으면 그대로 */
     const unit=k=>k==='b1'||k==='b2'?'row':k;
     const wantU=[];want.forEach(k=>{if(!el[k])return;const u=unit(k);if(!wantU.includes(u))wantU.push(u)});
@@ -11458,11 +11461,11 @@ html.v3av-freeze body>:not(.v3av-wrap):not(.v3av-fz){opacity:0!important}html.v3
   m.a6.img={...(m.a6.img||{}),ratio:RT(c,i,mkOf(ids),fl),vm:c.vm,_set:1};if(c.tl)m.a6.img.tl=c.tl;delete m.a6.title;delete m.a6.body;
   if(D0.pick){/* (12-31) A2 선택 모드 — 모션 텍스트 · 혜택 배지 · 타이머 · 추가 탐색 문구 = 아이템 기본(가이드) 문구, 형태 옵션만 조합대로 */if(ids.includes('timer'))st.o.timer={...(st.o.timer||{}),...TMO(i,mkOf(ids),fl)};if(ids.includes('motion'))st.o.motion={...(st.o.motion||{}),mode:fl?'흐름':'롤링'};if(ids.includes('freeShippingBadge'))st.o.freeShippingBadge={...(st.o.freeShippingBadge||{}),...bbOpt(i,ids.length)};if(ids.includes('calendar'))st.o.calendar={...(st.o.calendar||{}),style:exOpt(i)}}
   else{if(ids.includes('motion'))st.o.motion={...(st.o.motion||{}),...DUM.motion,mode:fl?'흐름':'롤링',...(fl?{line1:DUM.motion.line1+'ㆍ'+DUM.motion.line2}:{})};if(ids.includes('timer'))st.o.timer={...(st.o.timer||{}),...DUM.timer,...TMO(i,mkOf(ids),fl)};if(ids.includes('freeShippingBadge')){const T=BBT[i%BBT.length];st.o.freeShippingBadge={...(st.o.freeShippingBadge||{}),...bbOpt(i,ids.length),items:[],customOn:true,custom:[...T,'','',''].slice(0,3)}}/* (12-31) 혜택 배지 문구 · 개수 = 젠틀몬스터 예시(1~3개, 5자 이내) */if(ids.includes('calendar'))st.o.calendar={...(st.o.calendar||{}),style:exOpt(i),labels:['전체','선글라스','안경','신제품','베스트']}}/* (12-31) 칩 이름 = 젠틀몬스터 예시 소재에 맞춤(탭 문구 순서와 같음) *//* (12-31) 추가 탐색 형태 = 칩형 · 원형 · 캘린더 돌아가며 */
-  if(c.ord&&CP()){const O=c.m2==='카탈로그'?c.ord.map(k=>k==='media2'?'media3':k):c.ord;/* (12-31) C안 카탈로그 = 타일형 카드(media3) */m.b2ord=[...O];window.__b2PvKeys=[...O,...['media2','media3','b2','coupon','ux:multiCoupon'].filter(k=>!O.includes(k))]}/* C안: 미리보기 순서 = 배치안 순서(편집 카드는 그대로) */
+  if(c.ord&&CP()){const K2=c.k2||2,O=c.ord.flatMap(k=>k!=='media2'?[k]:c.m2==='카탈로그'?Array.from({length:Math.max(1,K2>>1)},(_,g)=>'m2c_'+g):Array.from({length:K2},(_,j)=>'m2l_'+j));/* (12-31) C안 — 소재 추가 = 리스트 행 / 카탈로그 2개 묶음마다 카드(m2l_n · m2c_n), 배치안 자리에 이어서 */m.b2ord=[...O];window.__b2PvKeys=[...O,...['media2','media3','b2','coupon','ux:multiCoupon'].filter(k=>!O.includes(k))]}/* C안: 미리보기 순서 = 배치안 순서(편집 카드는 그대로) */
   if((BP()||CP())&&!D0.pick){/* (12-31) B안 — 순서 = m.b2ord(말풍선이 이 순서로 그림) · 소재 추가 = 리스트 2개 / 카탈로그 2개 더미 · C안도 소재 추가 같은 방식(순서는 위에서) */if(BP())m.b2ord=[...c.ord];m.on.media2=!!c.m2&&!(CP()&&c.m2==='카탈로그');if(CP())m.on.media3=c.m2==='카탈로그';
    if(c.m2){m.a6.img2={...(m.a6.img2||{}),vm:c.m2,pos:c.p2||'l',_set:1};/* (12-31) 리스트 썸네일 좌우(p2: 'r' = 오른쪽) — 리스트 조합 6개 중 3개 오른쪽 */const P=k=>L.length?L[k%L.length]:'';
     const K=c.k2||2,PRC=[[389000,349000],[429000,399000],[259000,219000],[319000,279000],[199000,159000],[459000,409000]],GN=[0,6,1,7,3,8,2,4,5,1];/* (12-31) 개수 = 배치안 k2(없으면 2개) */
-    if(c.m2==='리스트')m.m2l=Array.from({length:K},(_,j)=>({img:P(1+j),t:DUM.gs[(1+j)%DUM.gs.length]}));
+    if(c.m2==='리스트')m.m2l=Array.from({length:K},(_,j)=>({img:P(1+j),t:DUM.gs[(1+j)%DUM.gs.length],pos:c.p2||'l'}));/* (12-31) C안 리스트 카드별 정렬 */
     else m.m2c=Array.from({length:K},(_,j)=>({mode:'discount',img:P(3+j),n:DUM.gt[GN[j%GN.length]],p:String(PRC[j%6][0]),s:String(PRC[j%6][1])}))}}}
  function restore(){if(!D0||!dirty)return;const m=M(),st=window.__UXB.uxs(),s=D0.save;m.v=JSON.parse(s.v);m.on=JSON.parse(s.on);m.a6=JSON.parse(s.a6);st.on=JSON.parse(s.stOn);st.o=JSON.parse(s.o);if(s.b2!==undefined){const b2=JSON.parse(s.b2);if(b2)m.b2ord=b2;else delete m.b2ord}if(s.m2l!==undefined){const x=JSON.parse(s.m2l);if(x)m.m2l=x;else delete m.m2l}if(s.m2c!==undefined){const x=JSON.parse(s.m2c);if(x)m.m2c=x;else delete m.m2c}window.__b2PvKeys=null;dirty=false;try{rePv()}catch(e){console.error(e)}try{window.__UXB.refresh()}catch(e){}}
  async function pump(){if(busy)return;busy=true;const my=run;
@@ -11793,63 +11796,87 @@ body.v3c-m2ui .v3c-ex-grid strong{display:block;font-size:11px;font-weight:700;c
 body.v3c-m2ui .v3c-ex-grid strong em{font-style:normal;color:#e65041;margin-right:3px}
 body.v3c-m2ui .v3c-m2add-layer button b em{font-style:normal;font-weight:400;color:#19234B;margin-left:4px}
 /* (12-31) 카드 안 '+ 리스트 추가' · '+ 카탈로그 추가' 제거 — 추가는 [+] 레이어에서만(최대 M2MAX=5) */
-body.v3c-m2ui :is(#mc-media2,#mc-media3) .m2-add{display:none!important}
+body.v3c-m2ui :is([id^="mc-m2l_"],[id^="mc-m2c_"]) .m2-add,body.v3c-m2ui [id^="mc-m2c_"] .m2-rm{display:none!important}
 /* (12-31) 타일형(카탈로그) — 아이템마다 라인 카드로 구분(묶음 박스 대신 아이템별 테두리) */
-body.v3c-m2ui #mc-media3 .m2c-set{border:0;padding:0;background:none;display:flex;flex-direction:column;gap:8px}
-body.v3c-m2ui #mc-media3 .m2c-set>.m2c-item{border:1px solid #e5e5e5;border-radius:8px;padding:14px;margin:0;background:#fff}
-body.v3c-m2ui #mc-media3 .m2c-set>.m2c-item+.m2c-item{border-top:1px solid #e5e5e5;margin-top:0;padding-top:14px}
-body.v3c-m2ui #app .cvinner>:is(#mc-media2,#mc-media3).v3c-m2-hide{display:none!important}
-body.v3c-m2ui :is(#mc-media2,#mc-media3)>.mh>span,body.v3c-m2ui :is(#mc-media2,#mc-media3)>.mh>.sw{display:none!important}
+body.v3c-m2ui [id^="mc-m2c_"] .m2c-set{border:0;padding:0;background:none;display:flex;flex-direction:column;gap:8px}
+body.v3c-m2ui [id^="mc-m2c_"] .m2c-set>.m2c-item{border:1px solid #e5e5e5;border-radius:8px;padding:14px;margin:0;background:#fff}
+body.v3c-m2ui [id^="mc-m2c_"] .m2c-set>.m2c-item+.m2c-item{border-top:1px solid #e5e5e5;margin-top:0;padding-top:14px}
+body.v3c-m2ui #app .cvinner>:is(#mc-media2,#mc-media3){display:none!important}
+body.v3c-m2ui :is([id^="mc-m2l_"],[id^="mc-m2c_"])>.mh>span,body.v3c-m2ui :is([id^="mc-m2l_"],[id^="mc-m2c_"])>.mh>.sw{display:none!important}
 body.v3c-m2ui .v3c-m2add-layer button:disabled{cursor:default;opacity:.55;background:none}
 body.v3c-m2ui .v3c-m2x{margin-left:auto;width:20px;height:20px;border:0;background:none;color:#555;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;border-radius:4px}
+/* (12-31) 미리보기 — 카탈로그 묶음 카드가 이어지면 사이 간격 11 하나만(위 묶음 아래 여백 11 + 아래 묶음 위 여백 11 겹침 방지) */
+.bubble>.m3cat[data-m2k]+.m3cat[data-m2k]{padding-top:0!important}
+.bubble>.a6-wl2[data-m2k]+.a6-wl2[data-m2k]{padding-top:0!important}/* 리스트 카드가 이어질 때도 행 간격 11 하나만 */
 body.v3c-m2ui .v3c-m2x:hover{background:rgba(0,0,0,.06);color:#191919}
 </style>
 <script id="v3c-m2add">
-/* (12-31) C안 — 리스트형(#mc-media2) · 타일형(#mc-media3) 각각 추가 · 동시에 둘 다 가능. 새로 추가한 카드는 고정 카드 바로 아래(카드 순서 맨 앞) */
+/* (12-31) C안 소재 추가 — 리스트 행 1개 = 카드 1개(m2l_n, 카드마다 정렬 m.m2l[n].pos) · 카탈로그 2개 묶음 = 카드 1개(m2c_n). 카드마다 따로 이동(m.b2ord) · X 삭제.
+   [+] 레이어에서 고를 때마다 고정 카드 바로 아래에 새 카드(리스트 최대 5개 · 카탈로그 최대 5묶음). on.media2 / on.media3 = 리스트 / 카탈로그 카드가 있는지 */
 (function(){
- const on=()=>/uxi-c\.html/.test(location.pathname)&&document.body.dataset.uxi!=='asis'&&typeof S!=='undefined'&&S.page==='create'&&typeof D!=='undefined'&&!!D;
+ const on=()=>V3C()&&typeof S!=='undefined'&&S.page==='create'&&typeof D!=='undefined'&&!!D;
+ const okType=m=>m&&(m.type==='basic'||m.type==='wide');
+ const MAX=()=>typeof M2MAX!=='undefined'?M2MAX:5;
+ const nL=m=>m.on?.media2&&Array.isArray(m.m2l)?m.m2l.length:0,nC=m=>m.on?.media3&&Array.isArray(m.m2c)?Math.floor(m.m2c.length/2):0;
+ /* 편집 카드 목록 — media2/media3 한 장 대신 행·묶음마다 카드 */
+ const prevMods=mods;
+ mods=function(m){const L=prevMods(m);if(!V3C()||!okType(m))return L;const at=L.findIndex(d=>d.k==='media2'||d.k==='media3');if(at<0)return L;
+  const dyn=[...Array.from({length:nL(m)},(_,i)=>({k:'m2l_'+i,l:'소재 추가',kind:'m2row',i})),...Array.from({length:nC(m)},(_,g)=>({k:'m2c_'+g,l:'소재 추가',kind:'m2set',g}))];
+  const out=L.filter(d=>d.k!=='media2'&&d.k!=='media3');out.splice(at,0,...dyn);return out};
+ window.v3m2rowEd=function(m,i){const it=(m.m2l||[])[i]||{},p=`m2l.${i}.`;
+  return `<div class="m2-items"><div class="m2-item"><div class="wide-list-editor m2-list"><div class="wide-list-fields">${drop(p+'img',it.img,'',true,m.libraryAssets?.[p+'img']?.[0]?.kind==='video')}${wideListField(p+'t',it.t,30,'홍보문구를 입력하세요',true)}</div></div>${landing(p)}</div></div>`};
+ /* 미리보기 — 카드마다 단독 블록(data-m2k = 카드 키) */
+ window.v3m2Pv=function(m,t){if(t!=='basic'&&t!=='wide')return '';
+  const l=Array.from({length:nL(m)},(_,i)=>{const it=m.m2l[i]||{};return `<div class="wide-list-items a6-wl2" data-m2k="m2l_${i}"><div class="wide-list-row m2row" data-pos="${it.pos==='r'?'r':'l'}" ${it.pos==='r'?'style="flex-direction:row-reverse"':''}>${previewMedia(m,`m2l.${i}.img`,it.img,49,49,{fixed:true})}<div>${previewText(it.t,'리스트 홍보문구')}</div></div></div>`}).join('');
+  const c=Array.from({length:nC(m)},(_,g)=>`<div class="bmedia2 m2cat m3cat" data-m2k="m2c_${g}"><div class="catalog-preview-grid">${[m.m2c[g*2]||{},m.m2c[g*2+1]||{}].map(x=>m2cPv(x)).join('')}</div></div>`).join('');
+  return l+c};
+ const TYPES=[{k:'l',l:'리스트형',d:'이미지와 문구를 한 줄씩 나열'},{k:'c',l:'타일형',d:'이미지를 타일로 나란히 배치'}];
  const IM=i=>`url('v3-tpl-gm/gm-${i}.jpg')`;/* 예시 = 템플릿 조합 팝업과 같은 젠틀몬스터 소재·문구 */
- const EX={media2:`<div class="v3c-ex" aria-hidden="true">${[[2,'당신의 일상에 함께하는 Gemini, 궁금한 게 보이면 언제든 물어보세요']]/* (12-31) 리스트 예시 = 1줄 */.map(([i,t])=>`<div class="v3c-ex-row"><span class="v3c-ex-th" style="background-image:${IM(i)}"></span><p>${t}</p></div>`).join('')}</div>`,
-  media3:`<div class="v3c-ex" aria-hidden="true"><div class="v3c-ex-grid">${[[3,'인텔리전트 아이웨어',389000,349000],[5,'2026 컬렉션',429000,399000]].map(([i,n,p,s])=>`<div><i style="background-image:${IM(i)}"></i><p>${n}</p><s>${p.toLocaleString('ko-KR')}원</s><strong><em>${Math.floor((1-s/p)*100)}%</em>${s.toLocaleString('ko-KR')}원</strong></div>`).join('')}</div></div>`};
- const TYPES=[{k:'media2',l:'리스트형',d:'이미지와 문구를 한 줄씩 나열'},{k:'media3',l:'타일형',d:'이미지를 타일로 나란히 배치'}];
+ const EX={l:`<div class="v3c-ex" aria-hidden="true">${[[2,'당신의 일상에 함께하는 Gemini, 궁금한 게 보이면 언제든 물어보세요']]/* (12-31) 리스트 예시 = 1줄 */.map(([i,t])=>`<div class="v3c-ex-row"><span class="v3c-ex-th" style="background-image:${IM(i)}"></span><p>${t}</p></div>`).join('')}</div>`,
+  c:`<div class="v3c-ex" aria-hidden="true"><div class="v3c-ex-grid">${[[3,'인텔리전트 아이웨어',389000,349000],[5,'2026 컬렉션',429000,399000]].map(([i,n,p,s])=>`<div><i style="background-image:${IM(i)}"></i><p>${n}</p><s>${p.toLocaleString('ko-KR')}원</s><strong><em>${Math.floor((1-s/p)*100)}%</em>${s.toLocaleString('ko-KR')}원</strong></div>`).join('')}</div></div>`};
  const PLUS='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
  const XI='<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
  let open=false;
- const MAX=()=>typeof M2MAX!=='undefined'?M2MAX:5;
- const cnt=k=>{try{const m=M();return k==='media2'?m2lOf(m).length:m2cOf(m).length/2}catch(_){return 0}};/* 리스트 = 행 수 · 타일 = 카탈로그 묶음(2개) 수 */
- const cardOf=k=>document.getElementById('mc-'+k);
- const isOnK=k=>{const c=cardOf(k);return !!c&&!c.classList.contains('off')};
- function deco(){
-  const ok=on();document.body.classList.toggle('v3c-m2ui',ok);if(!ok)return;
-  const ci=document.querySelector('#app .cvinner');let fx=ci?.querySelector(':scope>.v3c-m2add');
-  const cs=TYPES.map(t=>cardOf(t.k)).filter(c=>c&&c.parentElement===ci);
-  if(!ci||!cs.length){fx?.remove();open=false;return}
-  if(!fx){fx=document.createElement('div');fx.className='v3c-m2add'}
-  const first=[...ci.children].find(c=>c.classList.contains('mcard')&&c!==fx);
-  if(fx.parentElement!==ci||fx.nextElementSibling!==first)ci.insertBefore(fx,first||null);
-  const st=TYPES.map(t=>{const o=isOnK(t.k),n=o?cnt(t.k):0;return {...t,has:!!cardOf(t.k),on:o,n,full:o&&n>=MAX()}}).filter(t=>t.has),all=st.every(t=>t.full);
-  const sig=st.map(t=>t.n).join(',')+'|'+open;
-  if(fx.dataset.sig!==sig){fx.dataset.sig=sig;
-   fx.innerHTML=`<div class="v3c-m2add-h">소재 추가<span>(선택)</span><button type="button" class="v3c-m2add-plus" data-m2add="open" aria-haspopup="menu" aria-expanded="${open}" aria-label="소재 추가 — 리스트형·타일형 선택" ${all?'title="리스트형·타일형을 모두 최대 개수까지 추가했어요"':''}>${PLUS}</button></div>${open?`<div class="v3c-m2add-layer" role="menu" aria-label="추가할 소재 유형">${st.map(t=>`<button type="button" role="menuitem" data-m2add="${t.k}" ${t.full?'disabled aria-disabled="true"':''}><b>${t.l}${t.on?`<em>${t.n}/${MAX()}</em>`:''}</b><span>${t.d}</span>${EX[t.k]}</button>`).join('')}</div>`:''}`}
-  if(open)place(fx);
-  TYPES.forEach(t=>{const c=cardOf(t.k);if(!c)return;const o=isOnK(t.k);c.classList.toggle('v3c-m2-hide',!o);const mh=c.querySelector(':scope>.mh');if(!mh||!o)return;
-   const tt=`소재 추가 · ${t.l}`,tn=[...mh.childNodes].find(n=>n.nodeType===3);if(tn&&tn.textContent!==tt)tn.textContent=tt;
-   if(!mh.querySelector(':scope>.v3c-m2x'))mh.insertAdjacentHTML('beforeend',`<button type="button" class="v3c-m2x" data-m2add="x" data-k="${t.k}" aria-label="소재 추가(${t.l}) 삭제">${XI}</button>`)})}
- /* 편집 패널이 overflow:hidden 이라 레이어는 화면 기준(fixed)으로 — [+] 왼쪽 끝에서 오른쪽으로, 화면 오른쪽을 넘으면 그만큼만 당김 */
  function place(fx){const pl=fx.querySelector('.v3c-m2add-plus'),ly=fx.querySelector('.v3c-m2add-layer');if(!pl||!ly)return;const r=pl.getBoundingClientRect(),w=ly.offsetWidth||272;
   const x=Math.round(Math.max(8,Math.min(r.left,innerWidth-w-8)))+'px',y=Math.round(r.bottom+8)+'px';if(fx.style.getPropertyValue('--v3c-pl')!==x)fx.style.setProperty('--v3c-pl',x);if(fx.style.getPropertyValue('--v3c-pt')!==y)fx.style.setProperty('--v3c-pt',y)}
  addEventListener('scroll',()=>{if(!open)return;const fx=document.querySelector('.v3c-m2add');if(fx)place(fx)},true);addEventListener('resize',()=>{if(!open)return;const fx=document.querySelector('.v3c-m2add');if(fx)place(fx)});
+ function deco(){
+  const ok=on();document.body.classList.toggle('v3c-m2ui',ok);if(!ok)return;
+  const m=M(),ci=document.querySelector('#app .cvinner');let fx=ci?.querySelector(':scope>.v3c-m2add');
+  if(!ci||!okType(m)){fx?.remove();open=false;return}
+  if(!fx){fx=document.createElement('div');fx.className='v3c-m2add'}
+  const first=[...ci.children].find(c=>c.classList.contains('mcard')&&c!==fx);
+  if(fx.parentElement!==ci||fx.nextElementSibling!==first)ci.insertBefore(fx,first||null);
+  const st=TYPES.map(t=>{const n=t.k==='l'?nL(m):nC(m);return {...t,n,full:n>=MAX()}}),all=st.every(t=>t.full);
+  const sig=st.map(t=>t.n).join(',')+'|'+open;
+  if(fx.dataset.sig!==sig){fx.dataset.sig=sig;
+   fx.innerHTML=`<div class="v3c-m2add-h">소재 추가<span>(선택)</span><button type="button" class="v3c-m2add-plus" data-m2add="open" aria-haspopup="menu" aria-expanded="${open}" aria-label="소재 추가 — 리스트형·타일형 선택" ${all?'title="리스트형·타일형을 모두 최대 개수까지 추가했어요"':''}>${PLUS}</button></div>${open?`<div class="v3c-m2add-layer" role="menu" aria-label="추가할 소재 유형">${st.map(t=>`<button type="button" role="menuitem" data-m2add="${t.k}" ${t.full?'disabled aria-disabled="true"':''}><b>${t.l}${t.n?`<em>${t.n}/${MAX()}</em>`:''}</b><span>${t.d}</span>${EX[t.k]}</button>`).join('')}</div>`:''}`}
+  if(open)place(fx);
+  ci.querySelectorAll(':scope>.mcard[id^="mc-m2l_"],:scope>.mcard[id^="mc-m2c_"]').forEach(c=>{const k=c.id.slice(3),isL=k[2]==='l',n=+k.slice(4)+1,lb=isL?'리스트형':'타일형';const mh=c.querySelector(':scope>.mh');if(!mh)return;
+   const tt=`소재 추가 · ${lb} ${n}`,tn=[...mh.childNodes].find(x=>x.nodeType===3);if(tn&&tn.textContent!==tt)tn.textContent=tt;
+   const x=mh.querySelector(':scope>.v3c-m2x');if(x&&x.dataset.k===k)return;x?.remove();
+   mh.insertAdjacentHTML('beforeend',`<button type="button" class="v3c-m2x" data-m2add="x" data-k="${k}" aria-label="소재 추가(${lb} ${n}) 삭제">${XI}</button>`)})}
  let q=0;new MutationObserver(()=>{if(!q){q=1;queueMicrotask(()=>{q=0;try{deco()}catch(e){console.error(e)}})}}).observe(document.body,{childList:true,subtree:true});
- const sw=k=>document.querySelector(`#mc-${k}>.mh>.sw`);
- function add(k){const m=M();open=false;if(isOnK(k)){/* 이미 있으면 그 카드에 1개 더(최대 5) */if(cnt(k)<MAX()){try{k==='media2'?ACT.m2add():ACT.m2cadd()}catch(e){console.error(e)}}else deco();return}
-  if(k==='media2'){m.a6??={};const o=m.a6.img2={...(m.a6.img2||{}),vm:'리스트'};o.pos??='l'}
-  const ci=document.querySelector('#app .cvinner'),keys=[...ci.querySelectorAll(':scope>[data-b2k]')].map(x=>x.dataset.b2k).filter(x=>x!==k);
-  m.b2ord=[k,...keys];const s=sw(k);if(s)s.click();else{m.on[k]=true;try{render()}catch(e){console.error(e)}}}
+ const keysNow=()=>[...document.querySelectorAll('#app .cvinner>[data-b2k]')].map(x=>x.dataset.b2k);
+ /* 경로(m2l.3. · m2c.6.)로 저장된 라이브러리·랜딩 상태도 번호에 맞춰 옮김 */
+ function remap(m,pre,map){for(const key of ['libraryAssets','librarySelection','landingOpen']){const old=m[key];if(!old)continue;const next={};for(const [p,v] of Object.entries(old)){const r=new RegExp('^'+pre+'\\.(\\d+)(\\..*|$)').exec(p);if(!r){next[p]=v;continue}const j=map(+r[1]);if(j!=null)next[`${pre}.${j}${r[2]}`]=v}m[key]=next}}
+ function add(k){const m=M();open=false;m.on??={};const isL=k==='l',n=isL?nL(m):nC(m);if(n>=MAX()){deco();return}
+  if(isL){if(!m.on.media2||!Array.isArray(m.m2l)){m.m2l=[];m.on.media2=true}m.m2l.push({pos:'l'})}
+  else{if(!m.on.media3||!Array.isArray(m.m2c)){m.m2c=[];m.on.media3=true}m.m2c.push({},{})}
+  const nk=(isL?'m2l_':'m2c_')+n;m.b2ord=[nk,...keysNow().filter(x=>x!==nk)];/* 새 카드 = 고정 카드 바로 아래 */
+  try{render()}catch(e){console.error(e)}
+  requestAnimationFrame(()=>document.getElementById('mc-'+nk)?.scrollIntoView({block:'nearest',behavior:'smooth'}))}
+ function del(k){const m=M(),isL=k[2]==='l',i=+k.slice(4),pre=isL?'m2l':'m2c';
+  if(isL){m.m2l.splice(i,1);if(!m.m2l.length){m.on.media2=false;m.m2l=[]};remap(m,'m2l',j=>j===i?null:j>i?j-1:j)}
+  else{m.m2c.splice(i*2,2);if(!m.m2c.length){m.on.media3=false;m.m2c=[]};remap(m,'m2c',j=>(j>>1)===i?null:(j>>1)>i?j-2:j)}
+  const re=new RegExp('^'+pre+'_(\\d+)$');m.b2ord=(m.b2ord||keysNow()).flatMap(x=>{const r=re.exec(x);if(!r)return [x];const j=+r[1];return j===i?[]:[j>i?`${pre}_${j-1}`:x]});
+  Object.keys(D.errors||{}).filter(x=>x.startsWith(pre+'_')).forEach(x=>delete D.errors[x]);
+  try{render()}catch(e){console.error(e)}}
  document.addEventListener('click',e=>{if(!on())return;const b=e.target.closest?.('[data-m2add]');
   if(!b){if(open&&!e.target.closest?.('.v3c-m2add')){open=false;deco()}return}
   e.preventDefault();e.stopPropagation();if(b.disabled)return;const a=b.dataset.m2add;
   if(a==='open'){open=!open;deco();if(open)document.querySelector('.v3c-m2add-layer button:not(:disabled)')?.focus({preventScroll:true});return}
-  if(a==='x'){open=false;const s=sw(b.dataset.k);if(s)s.click();setTimeout(()=>document.querySelector('.v3c-m2add-plus')?.focus({preventScroll:true}),0);return}
+  if(a==='x'){open=false;document.activeElement?.blur?.();del(b.dataset.k);setTimeout(()=>document.querySelector('.v3c-m2add-plus')?.focus({preventScroll:true}),0);return}
   add(a)},true);
  document.addEventListener('keydown',e=>{if(open&&e.key==='Escape'){open=false;deco();document.querySelector('.v3c-m2add-plus')?.focus({preventScroll:true})}});
 })();
