@@ -11443,8 +11443,8 @@ html.v3av-freeze body>:not(.v3av-wrap):not(.v3av-fz){opacity:0!important}html.v3
  const key=(i,mask,f)=>i+'|'+mask+(f?'|1':'');
  /* (12-31) 이미지 한 장(뷰 모드 기본) 비율 = 조합마다 1:1 · 2:1 · 4:3 · 3:4 돌아가며(배치안에 비율이 정해져 있으면 그대로, 그리드 · 타일은 1:1) — 템플릿 수는 그대로 */
  const RTS=['1:1','2:1','4:3','3:4'],RT=(c,i,mask,fl)=>c.r||(c.vm==='기본'?RTS[(i+mask*3+(fl?2:0))%4]:'1:1')/* 비율 배정 = 조합 키(배치 · 유료 아이템 · 흐름)로 고정 — 필터를 바꿔도 같은 비율 */,TMS=(i,mask,fl)=>(i+(mask>>2)+(fl?1:0))%2?'텍스트형':'배너형'/* (12-31) 타이머 형태 = 조합 키로 배너형 · 텍스트형 반반 */,
- TXV=(()=>{const L=[];['일시분초','시분초','분초'].forEach(tf=>['Regular','Bold'].forEach(fw=>{if(tf==='분초')['가운데','양끝'].forEach(a2=>L.push({ttlOn:true,tfmt:tf,fw,align2:a2}));else L.push({ttlOn:true,tfmt:tf,fw})}));['일시분초','시분초','분초'].forEach(tf=>['Regular','Bold'].forEach(fw=>['가운데','왼쪽'].forEach(al=>L.push({ttlOn:false,tfmt:tf,fw,align:al}))));return L})()/* (12-31) 텍스트형 하위 옵션 20가지(타이틀 on 8 · off 12, 정책 show 규칙대로) */,
- TXO=(i,mask,fl)=>TXV[(i*31+mask*17+(fl?7:0))%TXV.length]/* 조합 키로 고정 · 형태 배정과 겹치지 않게 골고루(C 41개에 20가지 모두) */,
+ TXV=[{ttlOn:true,tfmt:'일시분초',fw:'Bold',align2:'가운데'},{ttlOn:true,tfmt:'분초',fw:'Bold',align2:'양끝'}]/* (12-31) 텍스트형 = 사용자 지정 2가지만(타이틀 + 일시분초 가운데 · 타이틀 + 분초 양끝), 번갈아 */,
+ TXO=(i,mask,fl)=>TXV[(i+(i>>1)+(mask>>3)+(fl?1:0))%TXV.length]/* 조합 키로 고정 · 형태 배정과 겹치지 않게 골고루(C 41개에 20가지 모두) */,
  TMO=(i,mask,fl)=>{const st=TMS(i,mask,fl);return st==='텍스트형'?{style:st,...TXO(i,mask,fl)}:{style:st}},
  TML=(i,mask,fl)=>{const o=TMO(i,mask,fl);if(o.style!=='텍스트형')return '배너형';return ['텍스트형',o.ttlOn?'타이틀':'타이틀 없음',o.tfmt,o.fw,o.ttlOn?(o.align2||''):o.align].filter(Boolean).join(' · ')},mkOf=ids=>ids.reduce((a,id)=>a|(1<<D0.paid.findIndex(p=>p.id===id)),0);/* (12-31) |1 = 모션텍스트 흐름 */
  function applyState(i,ids,fl){const m=M(),st=window.__UXB.uxs(),s=D0.save,c=IMG()[i],L=D0.imgs.slice(0,9);
