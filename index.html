@@ -53,7 +53,7 @@ h1{margin-top:22px;font-size:58px;line-height:1.24;font-weight:800;letter-spacin
 .card-link:focus-visible{outline:0}
 .go{position:relative;z-index:1}
 .go:hover{text-decoration:underline;text-underline-offset:3px}
-/* (12-31) C안 Max = 소재 추가 포함(리스트 1~5×정렬2 + 카탈로그 1~5묶음×유형3(묶음 통일), 위치도 순서 자유에 포함) *//* (12-31) 템플릿 조합 확인 — 오른쪽에 시안별 최대 조합 수 = 편집기 정책 기준 경우의 수(와이드 이미지 · 소재 뷰 모드/비율 · 타이틀 on/off·스타일 · 홍보문구 스타일 · 버튼/공유/쿠폰 on/off · 유료 아이템 사용 여부와 형태 옵션 · B 영역 순서(소재 추가 제외 = 소재 · 타이틀+홍보문구 2가지) · C 항목 순서). 문구·이미지·URL·날짜 같은 입력 값은 제외. 수신 화면 아이템(스포트라이트·전면형)은 말풍선 형태가 아니라 제외. 정확한 값은 마우스를 올리면 보임 */
+/* (12-31) Max = 아이템 사용 여부 · 형태 옵션만(리스트 · 카탈로그 · 혜택 배지 개수는 세지 않음). C안 소재 추가 = 리스트(정렬 2) · 카탈로그(유형 3), 위치는 순서 자유에 포함 *//* (12-31) 템플릿 조합 확인 — 오른쪽에 시안별 최대 조합 수 = 편집기 정책 기준 경우의 수(와이드 이미지 · 소재 뷰 모드/비율 · 타이틀 on/off·스타일 · 홍보문구 스타일 · 버튼/공유/쿠폰 on/off · 유료 아이템 사용 여부와 형태 옵션 · B 영역 순서(소재 추가 제외 = 소재 · 타이틀+홍보문구 2가지) · C 항목 순서). 문구·이미지·URL·날짜 같은 입력 값은 제외. 수신 화면 아이템(스포트라이트·전면형)은 말풍선 형태가 아니라 제외. 정확한 값은 마우스를 올리면 보임 */
 /* (12-31) 한 줄 = 템플릿 조합 확인 (Max n) + 오른쪽 화살표 — 카드 너비를 넓혀(본문 최대 1440) 줄바꿈 없이 */
 .go .gl{white-space:nowrap}
 .go{gap:12px}
@@ -73,25 +73,25 @@ h1{margin-top:22px;font-size:58px;line-height:1.24;font-weight:800;letter-spacin
    <div class="key"><b>A1안</b><span>현재 모먼트 구조 유지</span></div>
    <p>익숙한 메시지 만들기 동선을 사용하면서 신규로 추가된 컴포넌트 옵션과 유료 아이템 옵션을 적용할 수 있는 형태입니다.</p>
    <a class="card-link" href="moment-message-uxi-a.html?plan=A&sub=a-6#create" aria-label="A1안 목업 보기"></a>
-   <a class="go" href="moment-message-uxi-a.html?plan=A&sub=a-6&v3tpl=1#create"><span class="gl">템플릿 조합 확인 <em title="14,817,600가지">(Max 1,482만)</em></span><span aria-hidden="true">→</span></a>
+   <a class="go" href="moment-message-uxi-a.html?plan=A&sub=a-6&v3tpl=1#create"><span class="gl">템플릿 조합 확인 <em title="5,140,800가지">(Max 514만)</em></span><span aria-hidden="true">→</span></a>
   </div>
   <div class="card">
    <div class="key"><b>A2안</b><span>현재 모먼트 구조 유지<br>+ AI 템플릿 생성</span></div>
    <p>기존에 메시지를 만들던 방식대로 메시지를 작성하고, AI가 조합해 주는 다양한 템플릿을 선택할 수 있는 구조입니다.</p>
    <a class="card-link" href="moment-message-uxi-a2.html?plan=A&sub=a-6#create" aria-label="A2안 목업 보기"></a>
-   <a class="go" href="moment-message-uxi-a2.html?plan=A&sub=a-6&v3tpl=1#create"><span class="gl">템플릿 조합 확인 <em title="14,817,600가지">(Max 1,482만)</em></span><span aria-hidden="true">→</span></a>
+   <a class="go" href="moment-message-uxi-a2.html?plan=A&sub=a-6&v3tpl=1#create"><span class="gl">템플릿 조합 확인 <em title="5,140,800가지">(Max 514만)</em></span><span aria-hidden="true">→</span></a>
   </div>
   <div class="card">
    <div class="key"><b>B안</b><span>소재별 적용 가능한 옵션 그룹핑<br>+ 위치 이동</span></div>
    <p>소재마다 쓸 수 있는 옵션과 유료 아이템을 해당 카드 안에 모아 두어, 무엇을 설정할 수 있는지 한눈에 보입니다. 소재 · 소재 추가 · 타이틀+홍보문구 세 영역만 순서를 바꿀 수 있고 버튼은 늘 맨 아래에 고정되어, 표현의 폭을 넓히면서도 말풍선 구조가 무너지지 않습니다.</p>
    <a class="card-link" href="moment-message-uxi-b.html?plan=A&sub=a-6#create" aria-label="B안 목업 보기"></a>
-   <a class="go" href="moment-message-uxi-b.html?plan=A&sub=a-6&v3tpl=1#create"><span class="gl">템플릿 조합 확인 <em title="29,635,200가지">(Max 2,964만)</em></span><span aria-hidden="true">→</span></a>
+   <a class="go" href="moment-message-uxi-b.html?plan=A&sub=a-6&v3tpl=1#create"><span class="gl">템플릿 조합 확인 <em title="10,281,600가지">(Max 1,028만)</em></span><span aria-hidden="true">→</span></a>
   </div>
   <div class="card">
    <div class="key"><b>C안</b><span>소재, 아이템별 위치 자유<br>광고주가 정하는 말풍선</span></div>
    <p>아이템마다 따로 켜고 끌 수 있고, 위치도 자유롭게 옮길 수 있습니다. B안보다 훨씬 다양한 조합을 만들 수 있습니다. 말풍선의 형태는 광고주가 결정합니다.</p>
    <a class="card-link" href="moment-message-uxi-c.html?plan=B&sub=a-2#create" aria-label="C안 목업 보기"></a>
-   <a class="go" href="moment-message-uxi-c.html?plan=B&sub=a-2&v3tpl=1#create"><span class="gl">템플릿 조합 확인 <em title="19,102,861,840,000가지">(Max 19.1조)</em></span><span aria-hidden="true">→</span></a>
+   <a class="go" href="moment-message-uxi-c.html?plan=B&sub=a-2&v3tpl=1#create"><span class="gl">템플릿 조합 확인 <em title="1,303,321,724,416가지">(Max 1.3조)</em></span><span aria-hidden="true">→</span></a>
   </div>
  </div>
 </main>
