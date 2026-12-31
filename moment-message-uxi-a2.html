@@ -5931,11 +5931,11 @@ const ITEMS=[
   /* (12-29) 아이템 목업(유료모듈 테스트_v2) 타이머(timer2) 스펙: 말풍선 맨 위 · 배너형(일·시간·분·초 4칸)/텍스트형(타이틀 · 시간 설정 · 굵기 · 정렬) · 임박 시작 · 상태 보기 */
   opts:[{k:'style',l:'형태',c:['배너형','텍스트형'],def:'배너형'},
    {k:'ttlOn',l:'타이틀',check:'타이틀 사용',def:true,show:o=>o.style==='텍스트형'},
-   {k:'title',l:'타이틀 문구',input:10,def:'일이삼사오육',ph:'타이틀을 입력하세요',show:o=>o.style==='텍스트형'&&o.ttlOn},
+   {k:'title',l:'타이틀 문구',input:8,def:'일이삼사오육칠팔',ph:'타이틀을 입력하세요',show:o=>o.style==='텍스트형'&&o.ttlOn},
    {k:'tfmt',l:'시간 설정',c:['일시분초','시분초','분초'],def:'일시분초',show:o=>o.style==='텍스트형'},
    {k:'fw',l:'글자 굵기',c:['Regular','Bold'],def:'Bold',show:o=>o.style==='텍스트형'},
    {k:'align',l:'정렬',c:['가운데','왼쪽'],def:'가운데',show:o=>o.style==='텍스트형'&&!o.ttlOn},
-   {k:'align2',l:'정렬',c:['가운데','양끝'],def:'가운데',show:o=>o.style==='텍스트형'&&o.ttlOn&&(o.tfmt==='분초'||o.tfmt==='시분초')/* (12-31) 시분초도 정렬(가운데/양끝) */},
+   {k:'align2',l:'정렬',c:['가운데','양끝'],def:'가운데',show:o=>o.style==='텍스트형'&&o.ttlOn/* (12-31) 타이틀 on = 일시분초 · 시분초 · 분초 모두 정렬(가운데/양끝). 스튜디오(유료모듈 테스트_v2 timer2)는 분초만 — 사용자 요청으로 전 형식 확대 · 타이틀 off 가운데/왼쪽은 스튜디오와 같음 */},
    {k:'end',l:'종료 일시',pair:[['endDate','date'],['endTime','time']],defs:{endDate:TOMORROW,endTime:'23:59'}},
    {k:'att',l:'임박 시작',c:['없음','종료 1시간 전','종료 24시간 전'],def:'종료 1시간 전'},
    {k:'view',l:'상태 보기',c:['실시간','진행 중','임박','종료'],def:'실시간'}]}, /* (12-21) '종료 후' 옵션 제거(모든 시안) */
@@ -6408,8 +6408,8 @@ function t2Val(el){const c=t2Calc(el),p=n=>String(n).padStart(2,'0');el.dataset.
  const f=el.dataset.fmt;if(f==='시분초'){const H=Math.min(99,Math.floor(c.S/3600));return `${p(H)}:${p(H===99&&c.S>=360000?59:c.mi)}:${p(H===99&&c.S>=360000?59:c.se)}`}
  if(f==='분초'){const M=Math.floor(c.S/60);return M>99?'99:59':`${p(M)}:${p(c.se)}`}
  return `${p(Math.min(99,c.d))}일 ${p(c.h)}:${p(c.mi)}:${p(c.se)}`}
-function t2Html(o){const end=new Date(`${o.endDate||TOMORROW}T${o.endTime||'23:59'}:00`).getTime(),ban=o.style!=='텍스트형',lim={'일시분초':6,'시분초':8,'분초':10}[o.tfmt]||6,ttl=!ban&&o.ttlOn?[...String(o.title??'')].slice(0,lim).join(''):'',
-  al=ban?'center':o.ttlOn?((o.tfmt==='분초'||o.tfmt==='시분초')&&o.align2==='양끝'?'between':'center'):(o.align==='왼쪽'?'left':'center');
+function t2Html(o){const end=new Date(`${o.endDate||TOMORROW}T${o.endTime||'23:59'}:00`).getTime(),ban=o.style!=='텍스트형',lim=8/* (12-31) 타이틀 = 시간 형식과 상관없이 8자 통일 */,ttl=!ban&&o.ttlOn?[...String(o.title??'')].slice(0,lim).join(''):'',
+  al=ban?'center':o.ttlOn?(o.align2==='양끝'?'between':'center'):(o.align==='왼쪽'?'left':'center');
  const el=document.createElement('div');el.dataset.end=end;el.dataset.view=o.view||'실시간';el.dataset.att=o.att||'종료 1시간 전';el.dataset.sty=ban?'banner':'text';el.dataset.fmt=o.tfmt||'일시분초';const v=t2Val(el);
  return `<div class="t2${ttl?' has-ttl':''}" data-sty="${ban?'banner':'text'}" data-al="${al}"${!ban&&o.fw==='Regular'?' data-fw="regular"':''} data-st="${el.dataset.st}" data-end="${end}" data-view="${esc(el.dataset.view)}" data-att="${esc(el.dataset.att)}" data-fmt="${esc(el.dataset.fmt)}" role="timer">${ttl?`<div class="t2-title">${esc(ttl)}</div>`:''}${ban?`<div class="t2-banner">${v}</div>`:`<div class="t2-v t2-text">${v}</div>`}</div>`}
 /* (12-29) 추가 탐색 칩·원형 = 아이템 목업 exFit: 스크롤 없이 한 줄(안쪽 폭)에 들어가는 것까지만 보이고 나머지는 숨김 */
@@ -11309,7 +11309,7 @@ html.v3av-freeze body>:not(.v3av-wrap):not(.v3av-fz){opacity:0!important}html.v3
  const key=(i,mask,f)=>i+'|'+mask+(f?'|1':'');
  /* (12-31) 이미지 한 장(뷰 모드 기본) 비율 = 조합마다 1:1 · 2:1 · 4:3 · 3:4 돌아가며(배치안에 비율이 정해져 있으면 그대로, 그리드 · 타일은 1:1) — 템플릿 수는 그대로 */
  const RTS=['1:1','2:1','4:3','3:4'],RT=(c,i,mask,fl)=>c.r||(c.vm==='기본'?RTS[(i+mask*3+(fl?2:0))%4]:'1:1')/* 비율 배정 = 조합 키(배치 · 유료 아이템 · 흐름)로 고정 — 필터를 바꿔도 같은 비율 */,TMS=(i,mask,fl)=>(i+(mask>>2)+(fl?1:0))%2?'텍스트형':'배너형'/* (12-31) 타이머 형태 = 조합 키로 배너형 · 텍스트형 반반 */,
- TXV=[{ttlOn:true,tfmt:'일시분초',fw:'Bold',align2:'가운데',title:'신제품 출시'},{ttlOn:true,tfmt:'시분초',fw:'Bold',align2:'양끝',title:'체험 예약 마감'}]/* (12-31) 텍스트형 = 사용자 지정 2가지(타이틀 + 일시분초 가운데 · 타이틀 + 시분초 양끝), 번갈아 · 타이틀 = 형식별 최대 글자(일시분초 6 · 시분초 8)에 맞춘 긴 문구 */,
+ TXV=[{ttlOn:true,tfmt:'일시분초',fw:'Bold',align2:'가운데',title:'정식 출시 임박'},{ttlOn:true,tfmt:'시분초',fw:'Bold',align2:'양끝',title:'체험 예약 마감'}]/* (12-31) 텍스트형 = 사용자 지정 2가지(타이틀 + 일시분초 가운데 · 타이틀 + 시분초 양끝), 번갈아 · 타이틀 = 8자 통일(정식 출시 임박 · 체험 예약 마감) */,
  TXO=(i,mask,fl)=>TXV[(i+(i>>1)+(mask>>3)+(fl?1:0))%TXV.length]/* 조합 키로 고정 · 형태 배정과 겹치지 않게 골고루(C 41개에 20가지 모두) */,
  TMO=(i,mask,fl)=>{const st=TMS(i,mask,fl);return st==='텍스트형'?{style:st,...TXO(i,mask,fl)}:{style:st}},
  TML=(i,mask,fl)=>{const o=TMO(i,mask,fl);if(o.style!=='텍스트형')return '배너형';return ['텍스트형',o.ttlOn?'타이틀':'타이틀 없음',o.tfmt,o.fw,o.ttlOn?(o.align2||''):o.align].filter(Boolean).join(' · ')},mkOf=ids=>ids.reduce((a,id)=>a|(1<<D0.paid.findIndex(p=>p.id===id)),0);/* (12-31) |1 = 모션텍스트 흐름 */
