@@ -11608,28 +11608,47 @@ window.__v3AllView={open,close,openPick:cb=>{if(W)return;PICK={cb};open()}};
 <style id="v3-btn-gap">/* (12-31) C안 항목 순서 자유 — 말풍선 블록 상하 간격 통일: 여백 있는 블록(타이틀·홍보문구 · 버튼 · 타이머 · 추가 탐색)은 위아래 11px, 둘이 이어지면 뒤 블록 위 여백 0 → 어떤 순서든 블록 사이 11px */html body .bubble.bubble>:is(.bpad,.bubble-actions,.t2,.ux-ex-head){padding-top:11px!important;padding-bottom:11px!important}html body .bubble.bubble>:is(.bpad,.bubble-actions,.t2,.ux-ex-head)+:is(.bpad,.bubble-actions,.t2,.ux-ex-head){padding-top:0!important}/* (12-31) 편집 카드 순서 ↑↓ = 카드에 마우스를 올렸을 때만(키보드 포커스 포함) */body[data-gplan="B"] #app .cvinner>.mcard>.b2-order{opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .25s}body[data-gplan="B"] #app .cvinner>.mcard:is(:hover,:focus-within,.b2-keep)>.b2-order{opacity:1;visibility:visible;transition:opacity .15s,visibility 0s}</style>
 <style id="v3-no-cnt">/* (12-31) 유료 아이템 묶음 머리줄 개수 표시 제거 · 모든 시안 */.uxa3-head .uxa3-bd{display:none!important}</style>
 <style id="v3-gnb-sw-css">
-/* (12-31) 시안 리모컨 → GNB 스위치(커버 · A안 · B안 · C안). 떠 있던 리모컨은 숨김 */
+/* (01-02) 시안 리모컨 — GNB 스위치를 없애고 화면 위 세로형 리모컨(v1 리모컨 모양)으로. 너비 = LNB -20(좌우 10), LNB 위에 떠 있음 · 제목 줄을 끌어 이동 */
 #ux-switch{display:none!important}
-.gnb .v3-gsw{display:inline-flex;align-items:center;gap:0;height:28px;padding:3px;position:absolute;top:50%;transform:translateY(-50%);z-index:2;border-radius:8px;background:rgba(255,255,255,.12)}
-/* (12-31) GNB 고정 유지(스위치 기준 위치는 sticky 로도 잡힘) — LNB 와 분리되지 않게 */
-.gnb .v3-gsw a{display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:6px;color:rgba(255,255,255,.78);font-size:12px;font-weight:500;line-height:1;text-decoration:none;white-space:nowrap}
-.gnb .v3-gsw a:hover{color:#fff;background:rgba(255,255,255,.1)}
-.gnb .v3-gsw a[aria-current="page"]{background:#fff;color:#191919;font-weight:700}
-/* (12-31) 개별 블럭 — 틀 없이 항목마다 따로(간격 6), 크기 = A안 블럭(높이 22 · 좌우 10 · 라운드 6) 기준으로 모두 같은 폭, 색은 기존 리모컨 그대로 */
-.gnb .v3-gsw{gap:6px;padding:0;background:none}
-.gnb .v3-gsw a{justify-content:center;min-width:44px;box-sizing:border-box;background:rgba(255,255,255,.12)}
-.gnb .v3-gsw a:hover{background:rgba(255,255,255,.2)}
-/* (12-31) 정사각형 블럭 32×32 · 라벨 커버 · A · B · C('안' 제거) */
-.gnb .v3-gsw{height:32px}
-.gnb .v3-gsw a{width:32px;min-width:32px;height:32px;padding:0}
+#v3-rc{position:fixed;z-index:9000;display:flex;flex-direction:column;padding:8px;box-sizing:border-box;background:#1c2645;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-family:var(--font-ui);color:#c8d0e6}
+#v3-rc .v3rc-t{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 4px 6px;color:#fff;font-size:11.5px;font-weight:700;cursor:grab;user-select:none;touch-action:none}
+#v3-rc .v3rc-t::after{content:'⠿';font-size:12px;letter-spacing:-1px;color:#8aa0d0}
+#v3-rc.drag .v3rc-t{cursor:grabbing}
+#v3-rc .v3rc-sec{display:flex;flex-direction:column;padding:6px 0;border-top:1px solid rgba(255,255,255,.12)}
+#v3-rc .v3rc-sec:first-of-type{border-top:0;padding-top:0}
+#v3-rc .v3rc-sec:last-child{padding-bottom:0}
+#v3-rc a{display:flex;align-items:center;text-decoration:none;color:inherit;border-radius:6px}
+#v3-rc .v3rc-k{height:32px;padding:0 9px;font-size:12.5px;font-weight:700;color:#c8d0e6}
+#v3-rc .v3rc-k:hover{background:rgba(255,255,255,.08);color:#fff}
+#v3-rc .v3rc-k[aria-current="page"]{background:#fff;color:#1c2645}
+#v3-rc .v3rc-tpl{justify-content:space-between;height:26px;margin-top:2px;padding:0 9px;font-size:11px;color:#aeb8d6}
+#v3-rc .v3rc-tpl:hover{background:rgba(255,255,255,.08);color:#fff}
+#v3-rc .v3rc-tpl svg{width:12px;height:12px;flex:none}
 </style>
 <script id="v3-gnb-sw">
 (()=>{const cur=(location.pathname.match(/uxi-(a2|[abc])\.html/)||[])[1];
- const L=[['cover','커버','cover.html'],['a','A1','moment-message-uxi-a.html?plan=A&sub=a-6#create'],['a2','A2','moment-message-uxi-a2.html?plan=A&sub=a-6#create'],['b','B','moment-message-uxi-b.html?plan=A&sub=a-6#create'],['c','C','moment-message-uxi-c.html?plan=B&sub=a-2#create']];
- const html='<nav class="v3-gsw" aria-label="시안 전환">'+L.map(([k,t,h])=>'<a href="'+h+'"'+(k===cur?' aria-current="page"':'')+'>'+t+'</a>').join('')+'</nav>';
- /* GNB 메뉴(nav)와 오른쪽 메뉴 사이 가운데 — 오른쪽 메뉴를 밀지 않게 따로 띄움 */const place=()=>{const g=document.querySelector('header.gnb'),n=g?.querySelector(':scope>nav'),r=g?.querySelector(':scope>.right'),w=g?.querySelector(':scope>.v3-gsw');if(!w||!n||!r)return;const L0=parseFloat(w.style.left)||0,cur=w.getBoundingClientRect(),t=(n.getBoundingClientRect().right+r.getBoundingClientRect().left)/2-cur.width/2,l=Math.round(L0+t-cur.left)+'px';if(w.style.left!==l)w.style.left=l};
- const mount=()=>{const g=document.querySelector('header.gnb');if(!g)return;if(!g.querySelector(':scope>.v3-gsw'))g.insertAdjacentHTML('beforeend',html);place()};addEventListener('resize',place);
- const go=()=>{mount();new MutationObserver(mount).observe(document.body,{childList:true,subtree:true})};
+ const L=[['a','A1','moment-message-uxi-a.html?plan=A&sub=a-6'],['a2','A2','moment-message-uxi-a2.html?plan=A&sub=a-6'],['b','B','moment-message-uxi-b.html?plan=A&sub=a-6'],['c','C','moment-message-uxi-c.html?plan=B&sub=a-2']];
+ const ARW='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 3.5 3.5 3.5-3.5 3.5"/></svg>';
+ const html='<nav id="v3-rc" aria-label="시안 전환"><span class="v3rc-t" title="끌어서 위치를 옮길 수 있어요 · 두 번 누르면 처음 위치">시안 이동</span>'
+  +'<div class="v3rc-sec"><a class="v3rc-k" href="cover.html">커버</a></div>'
+  +L.map(([k,t,h])=>'<div class="v3rc-sec"><a class="v3rc-k" href="'+h+'#create"'+(k===cur?' aria-current="page"':'')+'>'+t+'</a><a class="v3rc-tpl" data-k="'+k+'" href="'+h+'&v3tpl=1#create">템플릿 조합 확인'+ARW+'</a></div>').join('')+'</nav>';
+ const POS='v3-rc-pos';let pos=null;try{pos=JSON.parse(localStorage.getItem(POS)||'null')}catch(e){}
+ /* 너비·기본 위치 = 화면의 LNB 기준(좌우 10 안쪽, 아래 10). LNB가 없으면 왼쪽 10 · 너비 180 */
+ const lnb=()=>[...document.querySelectorAll('.lnb')].map(x=>x.getBoundingClientRect()).find(r=>r.width>40&&r.height>0);
+ const place=()=>{const w=document.getElementById('v3-rc');if(!w)return;const r=lnb(),W=Math.round((r?r.width:200)-20)+'px';if(w.style.width!==W)w.style.width=W;
+  const bw=w.offsetWidth,bh=w.offsetHeight,vw=innerWidth,vh=innerHeight;let x,y;
+  if(pos){x=pos.x;y=pos.y}else{x=(r?r.left:0)+10;y=vh-bh-10}
+  x=Math.max(0,Math.min(vw-bw,x));y=Math.max(0,Math.min(vh-bh,y));const X=Math.round(x)+'px',Y=Math.round(y)+'px';if(w.style.left!==X)w.style.left=X;if(w.style.top!==Y)w.style.top=Y};
+ const bind=w=>{const h=w.querySelector('.v3rc-t');
+  h.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();const b=w.getBoundingClientRect(),dx=e.clientX-b.left,dy=e.clientY-b.top;w.classList.add('drag');h.setPointerCapture(e.pointerId);
+   const mv=ev=>{pos={x:ev.clientX-dx,y:ev.clientY-dy};place()},up=()=>{w.classList.remove('drag');h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);try{localStorage.setItem(POS,JSON.stringify(pos))}catch(e){}};
+   h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
+  h.addEventListener('dblclick',()=>{pos=null;try{localStorage.removeItem(POS)}catch(e){}place()});
+  /* 지금 시안의 「템플릿 조합 확인」 = 새로 고침 없이 이 화면에서 팝업 열기(열기 버튼이 있을 때) */
+  w.addEventListener('click',e=>{const a=e.target.closest('.v3rc-tpl');if(!a||a.dataset.k!==cur)return;const b=[...document.querySelectorAll('[data-v3av="open"]')].find(x=>x.getBoundingClientRect().width>0);if(b){e.preventDefault();b.click()}})};
+ const mount=()=>{if(!document.body)return;document.querySelectorAll('header.gnb>.v3-gsw').forEach(x=>x.remove());let w=document.getElementById('v3-rc');if(!w){document.body.insertAdjacentHTML('beforeend',html);w=document.getElementById('v3-rc');bind(w)}place()};
+ addEventListener('resize',place);
+ const go=()=>{mount();let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;mount()})}).observe(document.body,{childList:true,subtree:true})};
  if(document.body)go();else addEventListener('DOMContentLoaded',go);
 })();
 </script>
