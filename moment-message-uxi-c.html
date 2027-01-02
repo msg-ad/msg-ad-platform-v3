@@ -11500,7 +11500,7 @@ html.v3av-freeze body>:not(.v3av-wrap):not(.v3av-fz){opacity:0!important}html.v3
   box.innerHTML=s.html;const t=TX.find(o=>tk(o)===li.dataset.tt),b=TX.find(o=>tk(o)===li.dataset.tb);style(box,'.bt',t,s.dark);style(box,'.bd',b,s.dark);box.classList.toggle('dk',!!s.dark);const L=D0.imgs||[];if(!D0.pick&&L.length>11)box.querySelectorAll('.ux-ex.circles img').forEach((im,k)=>{im.src=L[CM[k%CM.length]]});/* (12-31) 원형 탭 = 젠틀몬스터 인물 사진 */li.dataset.done='1'}
  function ask(li){const k=li.dataset.k;if(cache.has(k)){fill(li);return}if(!want.has(k))want.set(k,new Set());want.get(k).add(li);pump()}
  /* ---------- 팝업 ---------- */
- function close(){if(!W)return;run++;io?.disconnect();io=null;W.remove();W=null;want.clear();document.documentElement.classList.remove('v3av-lock');restore();PICK=null;document.querySelectorAll('.v3av-fz').forEach(x=>x.remove());document.documentElement.classList.remove('v3av-freeze');document.querySelector('[data-v3av="open"]')?.focus({preventScroll:true})}
+ function close(){if(!W)return;const RY=PICK?.rep?document.querySelector('iframe.v3av-fz')?.contentWindow?.scrollY:null;RB=null;run++;io?.disconnect();io=null;W.remove();W=null;want.clear();document.documentElement.classList.remove('v3av-lock');restore();PICK=null;document.querySelectorAll('.v3av-fz').forEach(x=>x.remove());document.documentElement.classList.remove('v3av-freeze');document.querySelector('[data-v3av="open"]')?.focus({preventScroll:true});if(RY!=null)scrollTo(0,RY)/* (01-02) 레이어 밖에서 스크롤한 위치 그대로 */}
  const chip=(g,v,l,on,dis)=>`<button type="button" class="v3av-chip${on?' on':''}" data-v3g="${g}" data-v3v="${esc(v)}" aria-pressed="${on}"${dis?' disabled':''}>${esc(l)}</button>`;
  function head(){return `<div class="v3av-co">${chip('all','','전체',!F.vm&&!F.tl&&!F.paid.length&&F.lay==null)}</div>`
   +(LY()?`<div class="v3av-co"><strong>배치</strong>${LY().map((l,i)=>chip('lay',String(i),l.n,F.lay===String(i))).join('')}</div>`:'')
@@ -11539,7 +11539,7 @@ html.v3av-freeze body>:not(.v3av-wrap):not(.v3av-fz){opacity:0!important}html.v3
    </div>`;
   document.body.appendChild(W);W.querySelector('.v3av-x').focus();
   if(PICK){
-   W.classList.add('v3av-pick');const h2=W.querySelector('.v3av-tit');if(h2.firstChild)h2.firstChild.textContent='템플릿 선택';W.querySelector('.v3av-psw')?.remove();if(PICK.rep){W.classList.add('v3av-rep');W.setAttribute('aria-modal','false');repPos()}else W.querySelector('.v3av-layer').insertAdjacentHTML('beforeend','<div class="v3av-foot"><button type="button" class="v3av-fb" data-v3av="close">취소</button><button type="button" class="v3av-fb pri" data-v3av="pickok" disabled>확인</button></div>')}
+   W.classList.add('v3av-pick');const h2=W.querySelector('.v3av-tit');if(h2.firstChild)h2.firstChild.textContent='템플릿 선택';W.querySelector('.v3av-psw')?.remove();if(PICK.rep){W.classList.add('v3av-rep');W.setAttribute('aria-modal','false');RB=null;repPos();W.addEventListener('wheel',e=>{if(e.target.closest?.('.v3av-layer'))return;const fz=document.querySelector('iframe.v3av-fz');if(!fz?.contentWindow)return;e.preventDefault();fz.contentWindow.scrollBy({top:e.deltaY,behavior:'instant'});repPos()},{passive:false});document.querySelector('iframe.v3av-fz')?.contentWindow?.addEventListener('scroll',repPos)}else W.querySelector('.v3av-layer').insertAdjacentHTML('beforeend','<div class="v3av-foot"><button type="button" class="v3av-fb" data-v3av="close">취소</button><button type="button" class="v3av-fb pri" data-v3av="pickok" disabled>확인</button></div>')}
   const save={v:JSON.stringify(m.v||{}),on:JSON.stringify(m.on||{}),a6:JSON.stringify(m.a6||{}),stOn:JSON.stringify(st.on||[]),o:JSON.stringify(st.o||{}),b2:JSON.stringify(m.b2ord||null),m2l:JSON.stringify(m.m2l??null),m2c:JSON.stringify(m.m2c??null)};
   const paid=Object.keys(X.IT).filter(id=>{const it=X.IT[id];try{return X.supports(it,{...m,a6:{...(m.a6||{}),img:{...(m.a6?.img||{}),vm:'기본'}}})&&!X.RECV_B.includes(id)&&it.grp!=='recv'}catch(e){return false}}).map(id=>({id,n:X.IT[id].n}));
   const a6=JSON.parse(save.a6);
@@ -11549,8 +11549,13 @@ html.v3av-freeze body>:not(.v3av-wrap):not(.v3av-fz){opacity:0!important}html.v3
   F={vm:null,tl:null,paid:[],none:false,tt:'cur',tb:'cur'};
   W.querySelector('[data-v3s="tt"]').innerHTML=txOpts(D0.cur.t,'타이틀');W.querySelector('[data-v3s="tb"]').innerHTML=txOpts(D0.cur.b,'홍보문구');
   W.querySelector('.v3av-loading').remove();build();addEventListener('resize',()=>{if(W){wrapFix();if(PICK?.rep)repPos()}})}
- /* (01-02) 대표 템플릿 레이어 위치 = 메시지 작성(.edpanel) 왼쪽 ~ 미리보기(.pv) 오른쪽, 위 = 두 영역 윗선(GNB 아래 20 이상), 아래 = 화면 아래 20 */
- function repPos(){const L=W?.querySelector('.v3av-layer');if(!L)return;const a=document.querySelector('#app .edpanel')?.getBoundingClientRect(),b=document.querySelector('#app .pv')?.getBoundingClientRect();if(!a||!b)return;const g=document.querySelector('header.gnb')?.getBoundingClientRect().bottom||70,t=Math.max(Math.min(a.top,b.top),g+20);Object.assign(L.style,{left:Math.round(a.left)-1+'px',top:Math.round(t)-1+'px',width:Math.round(b.right-a.left)+2+'px',height:Math.max(320,Math.round(innerHeight-20-t))+'px'})}
+ /* (01-02) 대표 템플릿 레이어 — 높이 고정(GNB 아래 20 ~ 화면 아래 20), 왼쪽·너비 = 메시지 작성(.edpanel) 왼쪽 ~ 미리보기(.pv) 오른쪽.
+    처음 위치 = 두 영역 윗선, 레이어 바깥에서 스크롤하면 뒤 화면(고정 사본)이 스크롤되고 레이어도 같이 올라가다 GNB 아래 20 에서 멈춤 */
+ let RB=null;
+ function repPos(){const L=W?.querySelector('.v3av-layer');if(!L)return;
+  if(!RB){const a=document.querySelector('#app .edpanel')?.getBoundingClientRect(),b=document.querySelector('#app .pv')?.getBoundingClientRect();if(!a||!b)return;RB={l:a.left,w:b.right-a.left,y:Math.min(a.top,b.top)+scrollY,g:document.querySelector('header.gnb')?.getBoundingClientRect().bottom||70}}
+  const fz=document.querySelector('iframe.v3av-fz'),fy=fz?.contentWindow?.scrollY??scrollY,t0=RB.g+20,t=Math.max(t0,RB.y-fy),h=Math.max(320,innerHeight-20-t0);
+  Object.assign(L.style,{left:Math.round(RB.l)-1+'px',top:Math.round(t)-1+'px',width:Math.round(RB.w)+2+'px',height:Math.round(h)+'px'})}
  document.addEventListener('click',e=>{if(W&&PICK?.rep&&e.target===W){e.preventDefault();close();return}const o=e.target.closest?.('[data-v3av]');if(o){e.preventDefault();e.stopPropagation();o.dataset.v3av==='open'?open():o.dataset.v3av==='pickok'?pickOk():close();return}
   const pi=PICK&&W&&e.target.closest?.('.v3av-pick .v3av-item');if(pi){e.preventDefault();W.querySelectorAll('.v3av-item.sel').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-selected','false')});pi.classList.add('sel');pi.setAttribute('aria-selected','true');if(PICK.rep){pickOk();return}const ok=W.querySelector('[data-v3av="pickok"]');if(ok)ok.disabled=false;return}
   const c=e.target.closest?.('.v3av-wrap [data-v3g]');if(!c||!F)return;e.preventDefault();const g=c.dataset.v3g,v=c.dataset.v3v;
@@ -11644,6 +11649,8 @@ window.__v3AllView={open,close,openPick:cb=>{if(W)return;PICK={cb};open()},openR
 /* (01-02) 유형 칩 줄 — 유형 전체 보기 옆 세로 라인 + 「템플릿으로 만들기」 버블(템플릿 선택 팝업 → 고른 조합 옵션을 편집기에 적용) */
 #app .ttabs>.v3tm-sep{flex:none;align-self:center;width:1px;height:20px;background:#ddd}
 #app .ttabs>.ttab.v3tm-go{flex:0 0 auto;white-space:nowrap;cursor:pointer}
+/* (01-02) 「템플릿으로 만들기」 선택 중에는 말풍선 유형 칩(와이드 이미지 등) 선택 표시를 보통으로 */
+#app .ttabs:has(>.v3tm-go.on)>.ttab.on:not(.v3tm-go){background:#f5f5f7!important;color:#595959!important;border-color:transparent!important}
 </style>
 <script id="v3-gnb-sw">
 (()=>{const cur=(location.pathname.match(/uxi-(a2|[abc])\.html/)||[])[1];
