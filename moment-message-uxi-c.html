@@ -6420,7 +6420,8 @@ function t2Val(el){const c=t2Calc(el),p=n=>String(n).padStart(2,'0');el.dataset.
 function t2Html(o){const end=new Date(`${o.endDate||TOMORROW}T${o.endTime||'23:59'}:00`).getTime(),ban=o.style!=='텍스트형',lim=8/* (12-31) 타이틀 = 시간 형식과 상관없이 8자 통일 */,ttl=!ban&&o.ttlOn?[...String(o.title??'')].slice(0,lim).join(''):'',
   al=ban?'center':o.ttlOn?(o.align2==='양끝'?'between':'center'):(o.align==='왼쪽'?'left':'center');
  const el=document.createElement('div');el.dataset.end=end;el.dataset.view=o.view||'실시간';el.dataset.att=o.att||'종료 1시간 전';el.dataset.sty=ban?'banner':'text';el.dataset.fmt=o.tfmt||'일시분초';const v=t2Val(el);
- return `<div class="t2${ttl?' has-ttl':''}" data-sty="${ban?'banner':'text'}" data-al="${al}"${!ban&&o.fw==='Regular'?' data-fw="regular"':''} data-st="${el.dataset.st}" data-end="${end}" data-view="${esc(el.dataset.view)}" data-att="${esc(el.dataset.att)}" data-fmt="${esc(el.dataset.fmt)}" role="timer">${ttl?`<div class="t2-title">${esc(ttl)}</div>`:''}${ban?`<div class="t2-banner">${v}</div>`:`<div class="t2-v t2-text">${v}</div>`}</div>`}
+ const gd=!ttl&&!ban&&o.ttlOn&&o._guide;/* (01-02) 템플릿으로 만들기 직후 빈 타이틀 = 가이드 문구 */
+ return `<div class="t2${ttl||gd?' has-ttl':''}" data-sty="${ban?'banner':'text'}" data-al="${al}"${!ban&&o.fw==='Regular'?' data-fw="regular"':''} data-st="${el.dataset.st}" data-end="${end}" data-view="${esc(el.dataset.view)}" data-att="${esc(el.dataset.att)}" data-fmt="${esc(el.dataset.fmt)}" role="timer">${ttl?`<div class="t2-title">${esc(ttl)}</div>`:gd?'<div class="t2-title v3-gd">이벤트 타이틀</div>':''}${ban?`<div class="t2-banner">${v}</div>`:`<div class="t2-v t2-text">${v}</div>`}</div>`}
 /* (12-29) 추가 탐색 칩·원형 = 아이템 목업 exFit: 스크롤 없이 한 줄(안쪽 폭)에 들어가는 것까지만 보이고 나머지는 숨김 */
 function exFitV2(w){const b=[...w.children];b.forEach(x=>x.hidden=false);if(!b.length)return;const top=b[0].offsetTop;let cut=false;b.forEach(x=>{if(cut||x.offsetTop>top+2){cut=true;x.hidden=true}})}
 function decorate(room){
@@ -6498,7 +6499,7 @@ function decorate(room){
   if(false&&has('motion')&&O('motion').at==='텍스트'){const o=O('motion'),ls=[o.line1,o.line2].map(x=>esc(x||'')).filter(Boolean);
    /* (12-16) 스펙 .rx-sub-new: 텍스트 아래 12px #767676 한 줄 롤링 · 배경 사용 시 #F2F7FE */
    if(ls.length)html+=`<div class="ux-msub ${o.bg?'bg':''}"><div class="ux-msub-roll ${ls.length>1?'n2':''}" style="animation-delay:${(ci*.7).toFixed(1)}s">${(ls.length>1?[...ls,ls[0]]:ls).map(x=>`<span>${x}</span>`).join('')}</div></div>`}
-  if(has('freeShippingBadge')&&(ci===0||!CAR.includes(u))){const o=O('freeShippingBadge'),c=BB_COLORS[o.color],cu=customFilled(o),bb=[...o.items.slice(0,Math.max(0,3-cu.length)),...cu].slice(0,3);if(bb.length)html+=`<div class="ux-bb${o.al==='가운데'?' ux-bb-c':''}" data-c="${esc(o.color||'')}" style="--bg:${c[0]};--fg:${c[1]};--bw:${o.bold==='Bold'?700:400}">${bb.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`}
+  if(has('freeShippingBadge')&&(ci===0||!CAR.includes(u))){const o=O('freeShippingBadge'),c=BB_COLORS[o.color],cu=customFilled(o),bb0=[...o.items.slice(0,Math.max(0,3-cu.length)),...cu].slice(0,3),gd=!bb0.length&&o._guide&&o.customOn,bb=gd?['혜택 입력','혜택 입력','혜택 입력']:bb0;/* (01-02) 템플릿으로 만들기 직후 빈 배지 = 가이드 */if(bb.length)html+=`<div class="ux-bb${o.al==='가운데'?' ux-bb-c':''}" data-c="${esc(o.color||'')}" style="--bg:${c[0]};--fg:${c[1]};--bw:${o.bold==='Bold'?700:400}">${bb.map(x=>`<span${gd?' class="v3-gd"':''}>${esc(x)}</span>`).join('')}</div>`}
   if(has('liveCount')&&O('liveCount').style==='본문형')html+=`<div class="ux-lc"><span class="ux-lc-faces"><img src="assets/ux/share-profile-1.png" alt=""><img src="assets/ux/share-profile-2.png" alt=""><img src="assets/ux/share-profile-3.png" alt=""></span><span class="ux-lc-t">${lcLine(O('liveCount').metrics,ci)}</span></div>`;
   if(has('winnerRoll')){const s=ci%5,w=[...WINNERS.slice(s),...WINNERS.slice(0,s)];html+=`<div class="ux-wr"><img src="assets/ux/party-gift-pink.webp" alt=""><div class="ux-wr-win"><div class="ux-wr-track">${[...w,w[0]].map(x=>`<p>${x} <small>방금</small></p>`).join('')}</div></div></div>`}
   if(has('shareReward')&&ci===0)html+=shareCard(O('shareReward'));
@@ -11606,13 +11607,13 @@ html.v3av-freeze body>:not(.v3av-wrap):not(.v3av-fz){opacity:0!important}html.v3
   const f=d.createElement('iframe');f.className='v3av-fz';f.setAttribute('aria-hidden','true');f.tabIndex=-1;Object.assign(f.style,{position:'fixed',left:'0',top:'0',width:'100vw',height:'100vh',border:'0',zIndex:'9990',pointerEvents:'none',background:'transparent'});
   await new Promise(res=>{const t=setTimeout(res,3000);f.onload=()=>{clearTimeout(t);try{f.contentWindow.scrollTo(sx,sy)}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(res))};f.srcdoc=doc;b.appendChild(f)});
   d.documentElement.classList.add('v3av-freeze')}
- function pickOk(){const li=W?.querySelector('.v3av-item.sel');if(!li||!PICK||!D0)return;const cb=PICK.cb,[i,mask,fl]=li.dataset.k.split('|').map(Number),c=IMG()[i],ids=D0.paid.filter((_,b)=>mask&(1<<b)).map(p=>p.id),all=D0.paid.map(p=>p.id),t=TX.find(o=>tk(o)===li.dataset.tt),b=TX.find(o=>tk(o)===li.dataset.tb);close();
+ function pickOk(){const li=W?.querySelector('.v3av-item.sel');if(!li||!PICK||!D0)return;const rep=!!PICK.rep,cb=PICK.cb,[i,mask,fl]=li.dataset.k.split('|').map(Number),c=IMG()[i],ids=D0.paid.filter((_,b)=>mask&(1<<b)).map(p=>p.id),all=D0.paid.map(p=>p.id),t=TX.find(o=>tk(o)===li.dataset.tt),b=TX.find(o=>tk(o)===li.dataset.tb);close();
   const m=M(),X=window.__UXB,st=X.uxs();m.a6??={};m.a6.img={...(m.a6.img||{}),ratio:RT(c,i,mask,fl),vm:c.vm,_set:1};if(c.tl)m.a6.img.tl=c.tl;else delete m.a6.img.tl;delete m.a6.img.vsel;delete m.a6.img.vlock;
   m.a6.title={...(t||{fw:'b',col:'k',al:'l'}),_set:1};m.a6.body={...(b||{fw:'r',col:'g',al:'l'}),_set:1};
   if(st){st.on=[...(st.on||[]).filter(id=>!all.includes(id)),...ids];st.o??={};
    if(ids.includes('motion'))st.o.motion={...(st.o.motion||{}),mode:fl?'흐름':'롤링'};
-   if(ids.includes('timer'))st.o.timer={...(st.o.timer||{}),...TMO(i,mask,fl)};
-   if(ids.includes('freeShippingBadge'))st.o.freeShippingBadge={...(st.o.freeShippingBadge||{}),...bbOpt(i,ids.length)};
+   if(ids.includes('timer'))st.o.timer={...(st.o.timer||{}),...TMO(i,mask,fl),...(rep?{title:'',_guide:1}:{})};/* (01-02) A1 템플릿으로 만들기 — 타이머 타이틀 비움 → 미리보기 가이드 「이벤트 타이틀」 */
+   if(ids.includes('freeShippingBadge'))st.o.freeShippingBadge={...(st.o.freeShippingBadge||{}),...bbOpt(i,ids.length),...(rep?{items:[],customOn:true,custom:['','',''],_guide:1}:{})};/* (01-02) 혜택 배지 비움 → 가이드 「혜택 입력」 3개 */
    if(ids.includes('calendar'))st.o.calendar={...(st.o.calendar||{}),style:exOpt(i)}}
   try{render()}catch(e){console.error(e)}try{X.refresh?.()}catch(e){}try{rePv()}catch(e){}
   try{cb?.({vm:c.vm,tl:c.tl,ids,t,b})}catch(e){console.error(e)}}
@@ -11649,6 +11650,8 @@ window.__v3AllView={open,close,openPick:cb=>{if(W)return;PICK={cb};open()},openR
 /* (01-02) 유형 칩 줄 — 유형 전체 보기 옆 세로 라인 + 「템플릿으로 만들기」 버블(템플릿 선택 팝업 → 고른 조합 옵션을 편집기에 적용) */
 #app .ttabs>.v3tm-sep{flex:none;align-self:center;width:1px;height:20px;background:#ddd}
 #app .ttabs>.ttab.v3tm-go{flex:0 0 auto;white-space:nowrap;cursor:pointer}
+/* (01-02) 가이드 문구 = 미리보기 가이드(타이틀 · 홍보문구 .ph)와 같은 #949494 · 혜택 배지 가이드는 배지 텍스트 컬러 그대로 */
+.t2 .t2-title.v3-gd{color:#949494!important}
 /* (01-02) 「템플릿으로 만들기」 선택 중에는 말풍선 유형 칩(와이드 이미지 등) 선택 표시를 보통으로 */
 #app .ttabs:has(>.v3tm-go.on)>.ttab.on:not(.v3tm-go){background:#f5f5f7!important;color:#595959!important;border-color:transparent!important}
 </style>
