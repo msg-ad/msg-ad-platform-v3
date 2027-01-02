@@ -11474,14 +11474,14 @@ window.__v3AllView={open,close,openPick:cb=>{if(W)return;PICK={cb};open()}};
 #v3-rc .v3rc-t{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 4px 6px;color:#fff;font-size:11.5px;font-weight:700;cursor:grab;user-select:none;touch-action:none}
 #v3-rc .v3rc-t::after{content:'⠿';font-size:12px;letter-spacing:-1px;color:#8aa0d0}
 #v3-rc.drag .v3rc-t{cursor:grabbing}
-#v3-rc .v3rc-sec{display:flex;flex-direction:column;padding:6px 0;border-top:1px solid rgba(255,255,255,.12)}
+#v3-rc .v3rc-sec{display:flex;flex-direction:column;padding:9px 0;border-top:1px solid rgba(255,255,255,.12)}
 #v3-rc .v3rc-sec:first-of-type{border-top:0;padding-top:0}
 #v3-rc .v3rc-sec:last-child{padding-bottom:0}
 #v3-rc a{display:flex;align-items:center;text-decoration:none;color:inherit;border-radius:6px}
-#v3-rc .v3rc-k{height:32px;padding:0 9px;font-size:12.5px;font-weight:700;color:#c8d0e6}
+#v3-rc .v3rc-k{height:24px;padding:0 9px;font-size:12px;font-weight:500;color:#c8d0e6}
 #v3-rc .v3rc-k:hover{background:rgba(255,255,255,.08);color:#fff}
-#v3-rc .v3rc-k[aria-current="page"]{background:#fff;color:#1c2645}
-#v3-rc .v3rc-tpl{justify-content:space-between;height:26px;margin-top:2px;padding:0 9px;font-size:11px;color:#aeb8d6}
+#v3-rc .v3rc-k[aria-current="page"]{background:none;color:#fff;font-weight:700}
+#v3-rc .v3rc-tpl{justify-content:flex-start;height:24px;margin-top:0;padding:0 9px;font-size:12px;font-weight:500;color:#c8d0e6}
 #v3-rc .v3rc-tpl:hover{background:rgba(255,255,255,.08);color:#fff}
 #v3-rc .v3rc-tpl svg{width:12px;height:12px;flex:none}
 </style>
@@ -11489,9 +11489,9 @@ window.__v3AllView={open,close,openPick:cb=>{if(W)return;PICK={cb};open()}};
 (()=>{const cur=(location.pathname.match(/uxi-(a2|[abc])\.html/)||[])[1];
  const L=[['a','A1','moment-message-uxi-a.html?plan=A&sub=a-6'],['a2','A2','moment-message-uxi-a2.html?plan=A&sub=a-6'],['b','B','moment-message-uxi-b.html?plan=A&sub=a-6'],['c','C','moment-message-uxi-c.html?plan=B&sub=a-2']];
  const ARW='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 3.5 3.5 3.5-3.5 3.5"/></svg>';
- const html='<nav id="v3-rc" aria-label="시안 전환"><span class="v3rc-t" title="끌어서 위치를 옮길 수 있어요 · 두 번 누르면 처음 위치">시안 이동</span>'
-  +'<div class="v3rc-sec"><a class="v3rc-k" href="cover.html">커버</a></div>'
-  +L.map(([k,t,h])=>'<div class="v3rc-sec"><a class="v3rc-k" href="'+h+'#create"'+(k===cur?' aria-current="page"':'')+'>'+t+'</a><a class="v3rc-tpl" data-k="'+k+'" href="'+h+'&v3tpl=1#create">템플릿 조합 확인'+ARW+'</a></div>').join('')+'</nav>';
+ const html='<nav id="v3-rc" aria-label="시안 전환"><span class="v3rc-t" title="끌어서 위치를 옮길 수 있어요 · 두 번 누르면 처음 위치">시안</span>'
+  +'<div class="v3rc-sec"><a class="v3rc-k" href="cover.html">커버로 이동</a></div>'
+  +L.map(([k,t,h])=>'<div class="v3rc-sec"><a class="v3rc-k" href="'+h+'#create"'+(k===cur?' aria-current="page"':'')+'>'+t+' 만들기</a><a class="v3rc-tpl" data-k="'+k+'" href="'+h+'&v3tpl=1#create">'+t+' 템플릿 조합</a></div>').join('')+'</nav>';
  const POS='v3-rc-pos';let pos=null;try{pos=JSON.parse(localStorage.getItem(POS)||'null')}catch(e){}
  /* 너비·기본 위치 = 화면의 LNB 기준(좌우 10 안쪽, 아래 10). LNB가 없으면 왼쪽 10 · 너비 180 */
  const lnb=()=>[...document.querySelectorAll('.lnb')].map(x=>x.getBoundingClientRect()).find(r=>r.width>40&&r.height>0);
